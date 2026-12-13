@@ -60,6 +60,8 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 .icon-btn:hover { background: var(--surface-2); }
 .pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); font-weight: 650; font-size: 14px; white-space: nowrap; }
+[data-action="refresh"].spin svg { animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 main { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); width: 100%; max-width: 1240px; margin: 0 auto; }
 .tabbar {
@@ -251,6 +253,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
     <nav id="sideNav"></nav>
     <div class="foot">
       <span class="pill" id="sideCredits"><span class="dot"></span>…</span>
+      <button class="text-btn" data-action="refresh"><svg class="i"><use href="#i-refresh"/></svg>Refresh</button>
       <button class="text-btn" data-action="settings"><svg class="i"><use href="#i-gear"/></svg>App info</button>
     </div>
   </aside>
@@ -259,6 +262,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
     <div class="brand"><img class="logo" src="/icons/mark-192.png" alt="" width="34" height="34">ShReels</div>
     <span class="spacer"></span>
     <span class="pill" id="topCredits"><span class="dot"></span>…</span>
+    <button class="icon-btn" data-action="refresh" aria-label="Refresh"><svg class="i"><use href="#i-refresh"/></svg></button>
     <button class="icon-btn" data-action="settings" aria-label="App info"><svg class="i"><use href="#i-gear"/></svg></button>
   </header>
 
@@ -392,7 +396,8 @@ function postingDates(startDate, postDays, count) {
   return out;
 }
 async function loadStatic() {
-  const once = (url, text) => fetch(url, { cache: 'no-store' })
+  const bust = url => url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
+  const once = (url, text) => fetch(bust(url), { cache: 'no-store' })
     .then(r => r.ok ? (text ? r.text() : r.json()) : null);
   const get = (url, text) => once(url, text).catch(() => once(url, text)).catch(() => null);
   const [csv, schedule, videos, credits, posts] = await Promise.all([
@@ -788,12 +793,28 @@ document.addEventListener('click', e => {
   if (d.copy) return copyPost(d.copy);
   if (d.appr) return decide([d.day], d.appr);
   if (d.apprAll) return decide(d.apprAll.split(','), 'approved');
-  if (d.action === 'refresh') { toast('Refreshing credits…'); load(true); }
+  if (d.action === 'refresh') refreshAll();
   else if (d.action === 'settings') openSettings();
   else if (d.action === 'install' && S.installEvt) { S.installEvt.prompt(); S.installEvt = null; }
   else if (d.planTab) { S.planTab = d.planTab; render(); }
   else if (d.series) { S.series = d.series; render(); }
   else if (d.vfilter) { S.vfilter = d.vfilter; render(); }
+});
+
+async function refreshAll() {
+  if (refreshAll.busy) return;
+  refreshAll.busy = true;
+  document.querySelectorAll('[data-action="refresh"]').forEach(b => b.classList.add('spin'));
+  toast('Refreshing…');
+  await load(true);
+  document.querySelectorAll('[data-action="refresh"]').forEach(b => b.classList.remove('spin'));
+  refreshAll.busy = false;
+  toast(S.error ? "Couldn't refresh. Check your connection." : 'Up to date');
+}
+// Coming back to the app (switching tabs, reopening on the phone) also pulls the latest data.
+let lastLoad = Date.now();
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && Date.now() - lastLoad > 30000) { lastLoad = Date.now(); load(true); }
 });
 
 function openSettings() {

@@ -1,8 +1,8 @@
 {
-  "balance": 1010,
+  "balance": 932.67,
   "plan": "plus",
-  "fetchedAt": "2026-12-13T17:12:34.100Z",
+  "fetchedAt": "2026-12-13T20:31:07.992Z",
   "cycleStart": "2026-12-13T16:46:50.610609Z",
   "granted": 1000,
-  "spentThisCycle": 0
+  "spentThisCycle": 77.33
 }
