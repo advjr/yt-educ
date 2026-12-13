@@ -324,6 +324,27 @@ const chip = (st, map = STATUS) => { const s = map[st] || map.planned || map.pen
 const tag = series => `<span class="tag" style="--c:var(${SERIES[series] || '--s-planned'})">${esc(series)}</span>`;
 const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 10); };
 const fmtDate = (iso, opts = { weekday: 'short', day: 'numeric', month: 'short' }) => iso ? new Date(iso + 'T00:00:00').toLocaleDateString(undefined, opts) : '';
+// The UTC instant of a wall-clock time (HH:MM) on a date in a time zone, DST-aware.
+function zonedInstant(iso, time, tz) {
+  const [h, m] = time.split(':').map(Number);
+  const guess = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10), h, m);
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-US', { timeZone: tz, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' })
+    .formatToParts(guess).map(x => [x.type, x.value]));
+  return new Date(2 * guess - Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute));
+}
+// "6:00 PM EST (7:00 AM Tue your time)" for the schedule's post time, or '' if none is set.
+function postTimeText(iso) {
+  const sch = S.data?.schedule || {};
+  if (!sch.postTime || !sch.timezone || !iso) return '';
+  try {
+    const at = zonedInstant(iso, sch.postTime, sch.timezone);
+    const there = at.toLocaleTimeString('en-US', { timeZone: sch.timezone, hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    const localTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (localTz === sch.timezone) return there;
+    const here = at.toLocaleString(undefined, { weekday: 'short', hour: 'numeric', minute: '2-digit' });
+    return `${there} (${here} your time)`;
+  } catch { return ''; }
+}
 const dateBlock = iso => iso
   ? `<span class="date-block"><span>${esc(fmtDate(iso, { weekday: 'short' }))}</span><b>${new Date(iso + 'T00:00:00').getDate()}</b><span>${esc(fmtDate(iso, { month: 'short' }))}</span></span>`
   : '';
@@ -665,11 +686,11 @@ function viewChannels() {
   };
   return `
   <h1>Channels</h1>
-  <p class="sub">Where each video is posted. Updates come from your scheduler or Claude Code.</p>
-  ${connected === 0 ? `<div class="banner">No posting tool connected yet. Once you connect a scheduler or set up Claude Code scheduling, posting status fills in here on its own.</div>` : ''}
-  <div class="conn">${keys.map(k => `
+  <p class="sub">Where each video is posted${S.data?.schedule?.audience ? `, for viewers in the ${esc(S.data.schedule.audience)}` : ''}.${postTimeText(list[0]?.postDate) ? ` Posts go out at <b>${esc(postTimeText(list[0]?.postDate))}</b>.` : ''}</p>
+  ${connected === 0 ? `<div class="banner">No channel connected yet. Posting status fills in here once each channel is set up.</div>` : ''}
+  <div class="conn">${keys.map(k => { const p = plats[k]; return `
     <div class="card"><span class="plat p-${k}">${PLAT_INITIAL[k] || k[0].toUpperCase()}</span>
-      <div style="min-width:0"><b>${esc(plats[k].label)}</b><div class="small ${plats[k].connected ? '' : 'muted'}">${plats[k].connected ? `Connected${plats[k].via ? ' via ' + esc(plats[k].via) : ''}` : 'Not connected'}</div></div></div>`).join('')}
+      <div style="min-width:0"><b>${esc(p.label)}</b>${p.handle ? `<div class="small">${esc(p.handle)}</div>` : ''}<div class="small ${p.connected ? '' : 'muted'}">${p.connected ? `Connected${p.via ? ' via ' + esc(p.via) : ''}` : `Not connected${p.via ? ' · will post via ' + esc(p.via) : ''}`}</div></div></div>`; }).join('')}
   </div>
   <h2>Posting status</h2>
   <table class="ptable">
@@ -732,7 +753,7 @@ document.addEventListener('click', e => {
 
 function openSettings() {
   const sch = S.data?.schedule || {};
-  $('#scheduleHelp').innerHTML = `<b>${(sch.slots || []).length} videos</b> this month, posted <b>${esc((sch.postDays || []).join(', '))}</b>, starting <b>${esc(fmtDate(sch.startDate, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</b>. This app is view-only; the schedule lives in <code>data/schedule.json</code>.`;
+  $('#scheduleHelp').innerHTML = `<b>${(sch.slots || []).length} videos</b> this month, posted <b>${esc((sch.postDays || []).join(', '))}</b>, starting <b>${esc(fmtDate(sch.startDate, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))}</b>${postTimeText(sch.startDate) ? ` at <b>${esc(postTimeText(sch.startDate))}</b>` : ''}. This app is view-only; the schedule lives in <code>data/schedule.json</code>.`;
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   $('#installBox').innerHTML = standalone ? `<p class="help">Installed as an app. ✓</p>`

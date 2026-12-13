@@ -127,6 +127,13 @@ Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT v
 
 - **Approval (decided 2026-12-14):** the content plan is approved topic by topic in the ShReels app (https://yt-educ.vercel.app). Videos are not approved. The pipeline only makes topics that are `approved` in `GET /api/approvals`, and rewrites topics marked `changes` using the note. This replaces the video review gate in decision 9.
 
+- **Posting (decided 2026-12-14):**
+  - **Audience:** United States. Posts go out Mon, Wed and Fri at 6:00 PM US Eastern, which is 7:00 AM the next day in Manila. Set in `data/schedule.json` (`timezone`, `postTime`).
+  - **YouTube** (@TonyyDd), **Facebook** (Clippiex) and **Instagram** (@clippiexx): posted by a Claude Code scheduled task calling each platform's own API. No paid scheduler.
+  - **TikTok:** scheduled by hand in TikTok Studio, because the TikTok API keeps posts from unapproved apps private. Revisit Zernio for TikTok only if this gets tedious.
+  - **YouTube setup:** Google Cloud OAuth client (Desktop app) saved to `.secrets/google-client.json`, then `npm run youtube:auth`. The Google app must be "In production", or the sign-in expires after 7 days. The first upload is a private test, to check that API uploads aren't locked to private.
+  - **Secrets:** stay in `.secrets/` (git-ignored) locally, and in environment variables for scheduled runs. Never in the repo, which is public.
+
 ## Next action
 
 Write week 1 of the content plan: 7 What If topics ranked by hook strength, then the full script, shot list, image prompts, animation prompts and captions for video 1, as the test for credit cost.

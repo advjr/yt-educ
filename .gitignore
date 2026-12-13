@@ -3,3 +3,5 @@ output/
 data/.dashboard-key
 *.tmp
 data/approvals.json
+.secrets/
+client_secret*.json

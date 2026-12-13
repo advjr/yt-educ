@@ -6,7 +6,9 @@
     "dashboard": "node dashboard/server.mjs",
     "dashboard:lan": "node dashboard/server.mjs --lan",
     "sync": "node dashboard/sync.mjs",
-    "sync:push": "node dashboard/sync.mjs --push"
+    "sync:push": "node dashboard/sync.mjs --push",
+    "youtube:auth": "node scripts/youtube-auth.mjs",
+    "youtube:check": "node scripts/youtube-upload.mjs --check"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0"
