@@ -8,7 +8,8 @@
     "sync": "node dashboard/sync.mjs",
     "sync:push": "node dashboard/sync.mjs --push",
     "youtube:auth": "node scripts/youtube-auth.mjs",
-    "youtube:check": "node scripts/youtube-upload.mjs --check"
+    "youtube:check": "node scripts/youtube-upload.mjs --check",
+    "meta:auth": "node scripts/meta-auth.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0"
