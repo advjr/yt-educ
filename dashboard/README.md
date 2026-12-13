@@ -1,5 +1,7 @@
 # What If Studio dashboard
 
+The page is `index.html` in the project root, next to `plan.md`. This folder holds its server (`server.mjs`) and app files (`public/`: manifest, service worker, icons).
+
 A local web app that shows the content plan, your Higgsfield credits, video previews and posting status. You can install it as an app on your PC or phone.
 
 ## Start it

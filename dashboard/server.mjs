@@ -204,7 +204,7 @@ async function serveFile(req, res, base, rel) {
   }
   res.writeHead(200, {
     'Content-Type': type, 'Content-Length': stat.size, 'Accept-Ranges': 'bytes',
-    'Cache-Control': base === PUBLIC ? 'no-cache' : 'private, max-age=60',
+    'Cache-Control': base === OUTPUT ? 'private, max-age=60' : 'no-cache',
   });
   fs.createReadStream(file).pipe(res);
 }
@@ -265,7 +265,9 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, m, 'application/manifest+json');
     }
     if (p.startsWith('/media/') && req.method === 'GET') return serveFile(req, res, OUTPUT, p.slice(7));
-    if (req.method === 'GET') return serveFile(req, res, PUBLIC, p === '/' ? 'index.html' : p.slice(1));
+    // The page itself sits in the project root next to plan.md; only that one file is served from there.
+    if (req.method === 'GET' && (p === '/' || p === '/index.html')) return serveFile(req, res, ROOT, 'index.html');
+    if (req.method === 'GET') return serveFile(req, res, PUBLIC, p.slice(1));
     send(res, 405, { error: 'method not allowed' });
   } catch (err) {
     send(res, 500, { error: err.message });
