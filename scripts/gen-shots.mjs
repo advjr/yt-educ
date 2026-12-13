@@ -21,7 +21,15 @@ const { values: a, positionals } = parseArgs({ allowPositionals: true, options: 
 const dir = positionals[0];
 if (!dir) throw new Error('Usage: node scripts/gen-shots.mjs <video dir>');
 const plan = JSON.parse(await readFile(path.join(dir, 'shots.json'), 'utf8'));
-const GOAT = path.resolve('content/brand/professor-goat.png');
+// Style (content/styles.json) supplies prefix and goat text unless shots.json overrides them.
+const { styles } = JSON.parse(await readFile('content/styles.json', 'utf8'));
+const style = styles[plan.style || 'toytown'];
+plan.prefix ??= style.prefix;
+plan.goat ??= style.goat;
+plan.notext ??= 'No text, no letters, no watermark, no logos.';
+// Per-style goat reference (content/brand/goat-<style>.png), falling back to the original goat.
+const styleGoat = path.resolve(`content/brand/goat-${plan.style || 'toytown'}.png`);
+const GOAT = await access(styleGoat).then(() => styleGoat, () => path.resolve('content/brand/professor-goat.png'));
 const pad = n => String(n).padStart(2, '0');
 const file = id => path.join(dir, 'shots', `S${pad(id)}.png`);
 const exists = p => access(p).then(() => true, () => false);

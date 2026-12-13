@@ -147,6 +147,10 @@ Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT v
   - **TikTok:** the TikTok for Business connector covers ads only, not posting. Own-app posting stays private until a TikTok audit, and the audit requires a per-post consent screen, which a hands-off scheduler doesn't have. Schedule TikTok by hand in TikTok Studio, or use an already-approved scheduler for TikTok only.
   - **Secrets:** stay in `.secrets/` (git-ignored) locally, and in environment variables for scheduled runs. Never in the repo, which is public.
 
+- **Video 1 made (2026-12-14):** toy-town style, Goat B, narrator Arthur (ElevenLabs v4, voice id 30fc8796-ceb6-4a66-b3a7-4a145ef7f346), 77.8 s, about 70 credits including the one-time music track. Scheduled on YouTube for Wed Dec 16, 6 PM ET.
+- **Pipeline scripts:** `scripts/gen-shots.mjs` (stills), `scripts/gen-clips.mjs` (Kling 4.0 Flash clips), `scripts/assemble.py` (ffmpeg edit, captions, music, loudness). Word timings from faster-whisper.
+- **Styles (decided 2026-12-14):** each video picks one of 5 looks from `Reference/` at random (`scripts/pick-style.mjs`). See the style guide.
+
 ## Next action
 
 Write week 1 of the content plan: 7 What If topics ranked by hook strength, then the full script, shot list, image prompts, animation prompts and captions for video 1, as the test for credit cost.

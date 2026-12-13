@@ -410,7 +410,7 @@ async function loadStatic() {
       scheduled: slot !== undefined, order: slot ?? null, postDate: slot !== undefined ? dates[slot] : null,
       status: v.status || (v.video ? 'review' : 'planned'), note: v.note || '', credits: v.credits ?? null,
       video: v.video || null, thumb: v.thumb || null, platforms: v.platforms || {},
-      post: (posts || {})[id] || null,
+      post: (posts || {})[id] || null, localFile: v.localFile || null,
     };
   });
   return {
@@ -725,7 +725,7 @@ function viewTikTok() {
       <div class="tk-actions">
         ${t.post ? `<button type="button" class="btn primary" data-copy="${t.id}:all">Copy caption + hashtags</button>
         <button type="button" class="btn" data-copy="${t.id}:tags">Copy hashtags</button>` : ''}
-        ${t.video ? `<a class="btn" href="${esc(t.video)}" download>Download video</a>` : `<span class="small muted">Video not made yet</span>`}
+        ${t.video ? `<a class="btn" href="${esc(t.video)}" download>Download video</a>` : t.localFile ? `<span class="small">Video ready on your PC: <code>${esc(t.localFile)}</code></span>` : `<span class="small muted">Video not made yet</span>`}
       </div>
     </article>`;
   };

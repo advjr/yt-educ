@@ -13,6 +13,22 @@ Use this for every video so the channel looks like one world.
 6. **The payoff names the lesson in one line:** "The poor, the middle class, and the rich."
 7. **Pace:** about 195 words in 73 seconds (about 160 words per minute). A new shot every 2 to 3 seconds. Short sentences. Small jokes ("Best dinner in three days. Last dinner, too.").
 
+## Reference styles (random pick per video, from 2026-12-14)
+
+The videos in `Reference/` set the **look**: design, characters, lighting, camera and caption style. Never copy their stories, their characters, or any logo or watermark. Every video still uses our own scripts and Professor Goat.
+
+- Each new video gets one style at random, never the same as the video before it: `node scripts/pick-style.mjs <day>`. Picks are logged in `data/style-log.json`.
+- The style presets live in `content/styles.json`. Each sets the image prefix, how Professor Goat is drawn in that style, motion hints for animated clips, how far the camera moves, and the caption look.
+- The first time a style is used, make Professor Goat's reference in that style (from `content/brand/professor-goat.png`) and save it as `content/brand/goat-<style>.png`. The scripts use it automatically after that.
+
+| Style | Reference | Look |
+|---|---|---|
+| `toytown` | reference 1 | Sunny 3D toy town, outlined cartoon people, big white all-caps captions with yellow keywords |
+| `night` | reference 2 | Night rooftops under a starry deep-blue sky, round-head characters, glow effects, sentence-case captions |
+| `city3d` | Reference 3 | Golden-hour 3D city in a game-engine look, flat cartoon people inside it, fast camera moves |
+| `cgi` | Reference 4 | Lifelike 3D CGI people and macro close-ups, clean bright studio light, plain white captions |
+| `silhouette` | Reference 5 | Flat 2D silhouettes on navy with orange rim light and glowing icons, all-caps captions with orange keywords |
+
 ## Our version (do not copy the reference's chicken)
 
 - **Narrator character:** Professor Goat. A small white goat in round glasses and a red bow tie. He holds a wooden pointer and explains things at a green chalkboard. He appears right after the hook in every video ("Professor Goat explains it.").

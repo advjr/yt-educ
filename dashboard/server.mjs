@@ -126,7 +126,7 @@ async function buildState() {
       note: v.note || '', credits: v.credits ?? null,
       video: v.video || f.video || null, thumb: v.thumb || f.thumb || null,
       platforms: v.platforms || {},
-      post: posts[id] || null,
+      post: posts[id] || null, localFile: v.localFile || null,
     };
   });
   return { schedule, topics, mode: 'live', generatedAt: new Date().toISOString() };

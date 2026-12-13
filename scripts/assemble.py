@@ -15,7 +15,6 @@ W, H, FPS = 1080, 1920, 30
 MUSIC = ROOT / 'content' / 'brand' / 'music-bouncy.m4a'
 MUSIC_UNDER_DB = 22          # music sits this many dB under the voice
 TAIL = 0.7                   # seconds held after the last word
-FONT = 'Arial Black'
 YELLOW = {'million', 'millionaire', 'dollars', 'rich', 'poor', 'bread', 'loaf', 'money', 'wealth', 'work',
           'ticket', 'tickets', 'hundred', 'thousand', 'ten', 'empty', 'party', 'nobody', 'everyone'}
 
@@ -32,6 +31,9 @@ def loudness(p):
     return float(re.findall(r'I:\s+(-?[\d.]+) LUFS', out)[-1])
 
 plan = json.loads((DIR / 'shots.json').read_text(encoding='utf-8'))
+STYLE = json.loads((ROOT / 'content' / 'styles.json').read_text(encoding='utf-8'))['styles'][plan.get('style', 'toytown')]
+CAP = STYLE['captions']
+bgr = lambda rgb: rgb[4:6] + rgb[2:4] + rgb[0:2]
 shots = sorted(plan['shots'], key=lambda s: s['start'])
 words = json.loads((DIR / 'words.json').read_text(encoding='utf-8'))
 narr = DIR / 'narration.mp3'
@@ -56,7 +58,7 @@ for i, s in enumerate(shots):
     else:
         img = DIR / 'shots' / f"S{s['id']:02d}.png"
         m = MOVES[i % len(MOVES)]
-        Z = 0.10  # how far the camera travels
+        Z = STYLE.get('camera', 0.10)  # how far the camera travels
         if m == 'in':
             z, x, y = f'1+{Z}*on/{n}', 'iw/2-(iw/zoom/2)', 'ih/2-(ih/zoom/2)'
         elif m == 'out':
@@ -97,8 +99,9 @@ for i, c in enumerate(chunks):
     parts = []
     for w in c:
         clean = re.sub(r'[^\w\'$-]', '', w['w'])
-        word = clean.upper()
-        parts.append(r'{\c&H00D7FF&}' + word + r'{\c&HFFFFFF&}' if clean.lower() in YELLOW else word)
+        word = clean.upper() if CAP['upper'] else clean
+        hi, base = bgr(CAP['highlight']), bgr(CAP['color'])
+        parts.append(f'{{\\c&H{hi}&}}{word}{{\\c&H{base}&}}' if clean.lower() in YELLOW and hi != base else word)
     lines.append(f'Dialogue: 0,{ts(start)},{ts(end)},Cap,,0,0,0,,'
                  r'{\fscx72\fscy72\t(0,90,\fscx100\fscy100)}' + ' '.join(parts))
 ass = f"""[Script Info]
@@ -109,11 +112,11 @@ WrapStyle: 2
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Cap,{FONT},96,&H00FFFFFF,&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,2,0,1,8,3,5,60,60,0,1
+Style: Cap,{CAP['font']},{CAP['size']},&H00{bgr(CAP['color'])},&H00FFFFFF,&H00000000,&H64000000,0,0,0,0,100,100,2,0,1,{CAP['outline']},{CAP['shadow']},5,60,60,0,1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
-""" + '\n'.join(l.replace(',Cap,,0,0,0,,', ',Cap,,0,0,0,,{\\pos(540,1240)}', 1) for l in lines) + '\n'
+""" + '\n'.join(l.replace(',Cap,,0,0,0,,', ',Cap,,0,0,0,,{\\pos(540,' + str(CAP['y']) + ')}', 1) for l in lines) + '\n'
 (tmp / 'captions.ass').write_text(ass, encoding='utf-8')
 
 # ---------- 3. audio: narration + music ducked under it, then loudness ----------

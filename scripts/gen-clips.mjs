@@ -15,6 +15,8 @@ const { values: a, positionals } = parseArgs({ allowPositionals: true, options: 
 } });
 const dir = positionals[0];
 const plan = JSON.parse(await readFile(path.join(dir, 'shots.json'), 'utf8'));
+const { styles } = JSON.parse(await readFile('content/styles.json', 'utf8'));
+const motion = styles[plan.style || 'toytown']?.motion || '';
 const pad = n => String(n).padStart(2, '0');
 const exists = p => access(p).then(() => true, () => false);
 await mkdir(path.join(dir, 'clips'), { recursive: true });
@@ -30,7 +32,7 @@ await Promise.all(todo.map(async s => {
   if (!a.force && await exists(out)) return console.log(`C${pad(s.id)} skipped (exists)`);
   try {
     const res = await run(['generate', 'create', a.model, '--mode', 'image-to-video',
-      '--start-image', path.resolve(dir, 'shots', `S${pad(s.id)}.png`), '--prompt', s.animate,
+      '--start-image', path.resolve(dir, 'shots', `S${pad(s.id)}.png`), '--prompt', [s.animate, motion].filter(Boolean).join(' '),
       '--duration', '5', '--aspect_ratio', '9:16', '--wait', '--wait-timeout', '20m']);
     const url = res.match(/https:\/\/\S+/)?.[0];
     if (!url) throw new Error(`no URL in output: ${res.slice(0, 200)}`);

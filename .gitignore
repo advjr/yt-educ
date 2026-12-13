@@ -5,3 +5,4 @@ data/.dashboard-key
 data/approvals.json
 .secrets/
 client_secret*.json
+Reference/

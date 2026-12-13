@@ -1,0 +1,50 @@
+{
+  "_about": "Visual styles drawn from the videos in Reference/ (design, characters and animation only, never their stories, characters, logos or watermarks). Each new video gets one at random: node scripts/pick-style.mjs <day>. Professor Goat narrates in every style; his per-style reference is made once, the first time a style is used.",
+  "styles": {
+    "toytown": {
+      "reference": "reference 1.mp4",
+      "name": "Sunny toy town",
+      "prefix": "Vertical 9:16 cartoon frame. Flat 2D cartoon characters with thick black outlines, bean-shaped bodies, simple dot eyes, placed in a bright stylized 3D-rendered toy town: cobblestone streets, pastel European houses, wooden barrels, blue sky with puffy white clouds. Saturated colors, soft sunlight, slight tilt-shift depth of field, playful explainer-video style.",
+      "goat": "Professor Goat is exactly the goat in the reference image: small white goat standing upright, short curved grey horns, round black glasses, bright red bow tie, wooden pointer, thick black outlines.",
+      "motion": "Smooth, bouncy cartoon motion, gentle camera push-in.",
+      "camera": 0.10,
+      "captions": { "font": "Arial Black", "size": 96, "upper": true, "color": "FFFFFF", "highlight": "FFD700", "y": 1240, "outline": 8, "shadow": 3 }
+    },
+    "night": {
+      "reference": "reference 2.mp4",
+      "name": "Cozy night sky",
+      "prefix": "Vertical 9:16 cozy night-time cartoon frame. Simple round-headed cartoon characters with big round heads, dot eyes, tiny bodies and thin limbs, knit beanies and patterned pajamas, in a soft stylized 3D look with flat cartoon faces. Settings: rooftops, attics and quiet European town streets at night under a deep blue starry sky, warm glowing windows, soft bloom and glow effects, light film grain, slight vignette. Palette of deep navy and indigo with warm orange and yellow highlights.",
+      "goat": "Professor Goat is the goat from the reference image (small white goat standing upright, short curved grey horns, round black glasses, red bow tie, wooden pointer), drawn in this cozy night-time style.",
+      "motion": "Slow dreamy camera drift, glowing particles and twinkling stars, soft light flicker.",
+      "camera": 0.08,
+      "captions": { "font": "Segoe UI Black", "size": 74, "upper": false, "color": "FFFFFF", "highlight": "FFE27A", "y": 1000, "outline": 5, "shadow": 4 }
+    },
+    "city3d": {
+      "reference": "reference 3.mp4",
+      "name": "Golden-hour 3D city",
+      "prefix": "Vertical 9:16 frame in a polished stylized 3D game-engine look. A sunny, realistic-looking 3D European city with red-brick gabled houses, bike lanes, trees, cars and squares at golden hour, long warm shadows, soft volumetric light, shallow depth of field. Characters are simple 2D-style cartoon people with round white heads, black outlines, dot eyes and expressive faces on thin bodies, standing inside the 3D world. Dynamic camera angles.",
+      "goat": "Professor Goat is the goat from the reference image (small white goat standing upright, short curved grey horns, round black glasses, red bow tie, wooden pointer), as a flat 2D cartoon character with black outlines standing inside the 3D city.",
+      "motion": "Fast sweeping camera move with slight motion blur, lively street movement in the background.",
+      "camera": 0.16,
+      "captions": { "font": "Segoe UI Black", "size": 74, "upper": false, "color": "FFFFFF", "highlight": "FFD24A", "y": 1000, "outline": 5, "shadow": 3 }
+    },
+    "cgi": {
+      "reference": "Reference 4.mp4",
+      "name": "Lifelike 3D CGI",
+      "prefix": "Vertical 9:16 hyper-detailed 3D CGI animation frame, like a high-end animated explainer short. Realistic 3D-rendered people with slightly stylized proportions and expressive faces, real-world materials and textures, bright soft studio lighting, shallow depth of field, close-up and macro angles on objects and hands. Clean, bright and satisfying. No logos or brand names anywhere.",
+      "goat": "Professor Goat is the goat from the reference image (small white goat standing upright, short curved grey horns, round black glasses, red bow tie, wooden pointer), rendered as a lifelike 3D CGI goat with real fur texture, still wearing the glasses and bow tie.",
+      "motion": "Smooth realistic motion, slow cinematic dolly or macro push-in, satisfying physical detail.",
+      "camera": 0.09,
+      "captions": { "font": "Segoe UI Black", "size": 66, "upper": false, "color": "FFFFFF", "highlight": "FFFFFF", "y": 1260, "outline": 4, "shadow": 3 }
+    },
+    "silhouette": {
+      "reference": "Reference 5.mp4",
+      "name": "Dark silhouette motion graphics",
+      "prefix": "Vertical 9:16 flat 2D vector motion-graphics frame. Minimalist dark scenes in deep navy and slate blue, characters and objects as dark silhouettes with a thin glowing orange rim light, soft diagonal light beams, subtle dust particles, simple geometric UI-style icons (rings, arrows, chevrons) in glowing orange and red. Moody, calm, cinematic, high contrast, lots of negative space.",
+      "goat": "Professor Goat is the goat from the reference image (small goat standing upright, short curved horns, round glasses, bow tie, pointer), shown as a dark silhouette with a glowing orange rim light; the round glasses and bow tie stay recognisable in the outline.",
+      "motion": "Subtle parallax drift, pulsing glow rings and light beams, slow and calm.",
+      "camera": 0.06,
+      "captions": { "font": "Impact", "size": 104, "upper": true, "color": "FFFFFF", "highlight": "FF8A1F", "y": 820, "outline": 0, "shadow": 2 }
+    }
+  }
+}
