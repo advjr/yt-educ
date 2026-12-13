@@ -63,7 +63,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 main { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); width: 100%; max-width: 1240px; margin: 0 auto; }
 .tabbar {
-  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(4, 1fr);
+  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line);
 }
@@ -195,6 +195,18 @@ table.ptable { width: 100%; border-collapse: collapse; background: var(--surface
 .ptable tr:last-child td { border-bottom: 0; }
 .ptable td.title b { display: block; } .ptable td.title span { color: var(--muted); font-size: 12.5px; font-weight: 600; }
 .ptable a.chip { text-decoration: none; }
+.tklist { display: grid; gap: 12px; }
+.tk { padding: 16px; min-width: 0; }
+.tk.next { box-shadow: 0 0 0 2px var(--accent); }
+.tk.past { opacity: .55; }
+.tk-when { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+.tk-when b { font-size: 17px; }
+.tk-when span { color: var(--muted); font-size: 13px; }
+.tk-title { display: block; margin-top: 6px; }
+.tk-cap { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14.5px; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; margin: 10px 0 12px; }
+.tk-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.steps { margin: 0 0 18px; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.steps li { margin: 3px 0; } .steps b { color: var(--ink); }
 @media (max-width: 719px) {
   table.ptable, .ptable tbody, .ptable tr, .ptable td { display: block; }
   .ptable thead { display: none; }
@@ -227,6 +239,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
   <symbol id="i-plan" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M7.5 17h6"/></symbol>
   <symbol id="i-video" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="3"/><path d="m10.5 9 4.5 3-4.5 3z"/></symbol>
   <symbol id="i-send" viewBox="0 0 24 24"><path d="M21.5 2.5 10.5 13.5M21.5 2.5 15 21l-4.5-7.5L3 9z"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5H14"/><path d="M14 3c.5 2.6 2.4 4.5 5 5"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
@@ -298,6 +311,7 @@ const VIEWS = [
   { id: 'plan', label: 'Plan', icon: 'plan' },
   { id: 'videos', label: 'Videos', icon: 'video' },
   { id: 'channels', label: 'Channels', icon: 'send' },
+  { id: 'tiktok', label: 'TikTok', icon: 'note' },
 ];
 const STATUS = {
   planned:       { label: 'To make',      c: '--s-planned' },
@@ -392,8 +406,9 @@ async function loadStatic() {
   const once = (url, text) => fetch(url, { cache: 'no-store' })
     .then(r => r.ok ? (text ? r.text() : r.json()) : null);
   const get = (url, text) => once(url, text).catch(() => once(url, text)).catch(() => null);
-  const [csv, schedule, videos, credits] = await Promise.all([
+  const [csv, schedule, videos, credits, posts] = await Promise.all([
     get('/content/month-01.csv', true), get('/data/schedule.json'), get('/data/videos.json'), get('/data/credits.json'),
+    get('/content/posts.json'),
   ]);
   if (!csv || !schedule) throw new Error('plan files not found');
   const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length);
@@ -406,6 +421,7 @@ async function loadStatic() {
       scheduled: slot !== undefined, order: slot ?? null, postDate: slot !== undefined ? dates[slot] : null,
       status: v.status || (v.video ? 'review' : 'planned'), note: v.note || '', credits: v.credits ?? null,
       video: v.video || null, thumb: v.thumb || null, platforms: v.platforms || {},
+      post: (posts || {})[id] || null,
     };
   });
   return {
@@ -705,6 +721,56 @@ function viewChannels() {
   </table>`;
 }
 
+// ---------- TikTok post kit (scheduled by hand in TikTok Studio) ----------
+const postText = t => t.post ? `${t.post.caption}\n\n${(t.post.hashtags || []).map(h => '#' + h).join(' ')}` : '';
+function viewTikTok() {
+  const sch = S.data?.schedule || {};
+  const tk = sch.platforms?.tiktok || {};
+  const now = Date.now();
+  const items = scheduled().map(t => {
+    let at = null;
+    try { at = sch.postTime && sch.timezone && t.postDate ? zonedInstant(t.postDate, sch.postTime, sch.timezone) : null; } catch { /* no time */ }
+    return { t, at, past: at ? at.getTime() < now : false };
+  });
+  const nextId = items.find(i => !i.past)?.t.id;
+  const card = ({ t, at, past }) => {
+    const local = at ? `${at.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}` : fmtDate(t.postDate);
+    const us = at ? at.toLocaleString('en-US', { timeZone: sch.timezone, weekday: 'short', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) : '';
+    const tiktokStatus = t.platforms?.tiktok;
+    return `
+    <article class="card tk ${t.id === nextId ? 'next' : ''} ${past ? 'past' : ''}">
+      <div class="tk-when"><b>${esc(local)}</b><span>your time${us ? ` · ${esc(us)} in the US` : ''}</span>
+        ${t.id === nextId ? `<span class="chip" style="--c:var(--accent)">Next up</span>` : ''}
+        ${tiktokStatus ? chip(tiktokStatus.status, PSTATUS) : ''}</div>
+      <b class="tk-title">${esc(t.title)}</b>
+      ${t.post ? `<div class="tk-cap">${esc(postText(t))}</div>` : `<p class="small muted">No caption written yet.</p>`}
+      <div class="tk-actions">
+        ${t.post ? `<button type="button" class="btn primary" data-copy="${t.id}:all">Copy caption + hashtags</button>
+        <button type="button" class="btn" data-copy="${t.id}:tags">Copy hashtags</button>` : ''}
+        ${t.video ? `<a class="btn" href="${esc(t.video)}" download>Download video</a>` : `<span class="small muted">Video not made yet</span>`}
+      </div>
+    </article>`;
+  };
+  return `
+  <h1>TikTok</h1>
+  <p class="sub">Schedule these yourself in TikTok Studio${tk.handle ? ` for ${esc(tk.handle)}` : ''}. Times are shown in your time zone, which is what TikTok Studio uses.</p>
+  <ol class="steps">
+    <li>Open <b>TikTok Studio</b> (tiktok.com/tiktokstudio) and click <b>Upload</b>. Pick the video.</li>
+    <li>Tap <b>Copy caption + hashtags</b> below and paste it into the description.</li>
+    <li>Under <b>Show more</b>, turn on <b>AI-generated content</b>.</li>
+    <li>Set <b>When to post</b> to <b>Schedule</b>, with the date and time shown, then click <b>Schedule</b>. You can schedule up to 10 days ahead.</li>
+  </ol>
+  ${items.length ? `<div class="tklist">${items.map(card).join('')}</div>` : `<div class="empty">Nothing scheduled yet.</div>`}`;
+}
+async function copyPost(spec) {
+  const [id, what] = spec.split(':');
+  const t = (S.data?.topics || []).find(x => String(x.id) === id);
+  if (!t?.post) return;
+  const text = what === 'tags' ? (t.post.hashtags || []).map(h => '#' + h).join(' ') : postText(t);
+  try { await navigator.clipboard.writeText(text); toast(what === 'tags' ? 'Hashtags copied' : 'Caption and hashtags copied'); }
+  catch { toast('Copy failed. Select the text and copy it by hand.'); }
+}
+
 // ---------- render & routing ----------
 function route() {
   const [view, arg] = (location.hash.slice(1) || 'overview').split('/');
@@ -730,7 +796,7 @@ function render() {
     return;
   }
   const banner = S.offline ? `<div class="banner">You're offline. Showing the last saved data.</div>` : '';
-  const html = { overview: viewOverview, plan: () => viewPlan(arg), videos: viewVideos, channels: viewChannels }[view]();
+  const html = { overview: viewOverview, plan: () => viewPlan(arg), videos: viewVideos, channels: viewChannels, tiktok: viewTikTok }[view]();
   const openIds = [...main.querySelectorAll('details[open]')].map(d => d.id); // keep expanded topics open on refresh
   main.innerHTML = `${banner}<div class="view">${html}</div>`;
   openIds.forEach(id => document.getElementById(id)?.setAttribute('open', ''));
@@ -738,9 +804,10 @@ function render() {
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-action],[data-plan-tab],[data-series],[data-vfilter],[data-appr],[data-appr-all]');
+  const el = e.target.closest('[data-action],[data-plan-tab],[data-series],[data-vfilter],[data-appr],[data-appr-all],[data-copy]');
   if (!el) return;
   const d = el.dataset;
+  if (d.copy) return copyPost(d.copy);
   if (d.appr) return decide([d.day], d.appr);
   if (d.apprAll) return decide(d.apprAll.split(','), 'approved');
   if (d.action === 'refresh') { toast('Refreshing credits…'); load(true); }

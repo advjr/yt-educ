@@ -18,6 +18,7 @@ const DATA = path.join(ROOT, 'data');
 const PLAN_CSV = path.join(ROOT, 'content', 'month-01.csv');
 const SCHEDULE = path.join(DATA, 'schedule.json');
 const VIDEOS = path.join(DATA, 'videos.json');
+const POSTS = path.join(ROOT, 'content', 'posts.json');
 const KEY_FILE = path.join(DATA, '.dashboard-key');
 const APPROVALS = path.join(DATA, 'approvals.json');
 // Local copy of the approvals; the online version keeps them in Vercel Blob instead.
@@ -103,11 +104,12 @@ async function getCredits(force) {
 
 // ---------- state ----------
 async function buildState() {
-  const [csv, schedule, videos, files] = await Promise.all([
+  const [csv, schedule, videos, files, posts] = await Promise.all([
     fsp.readFile(PLAN_CSV, 'utf8').catch(() => ''),
     readJson(SCHEDULE, {}),
     readJson(VIDEOS, {}),
     scanOutput(),
+    readJson(POSTS, {}),
   ]);
   const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length);
   const slotOf = Object.fromEntries((schedule.slots || []).map((day, i) => [String(day), i]));
@@ -124,6 +126,7 @@ async function buildState() {
       note: v.note || '', credits: v.credits ?? null,
       video: v.video || f.video || null, thumb: v.thumb || f.thumb || null,
       platforms: v.platforms || {},
+      post: posts[id] || null,
     };
   });
   return { schedule, topics, mode: 'live', generatedAt: new Date().toISOString() };

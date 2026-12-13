@@ -1,0 +1,55 @@
+{
+  "_about": "Post captions and hashtags per topic (keyed by day number in month-01.csv). Shown in ShReels > TikTok and reused for Instagram and Facebook. Written for a US audience.",
+  "1": {
+    "caption": "Everyone on Earth wakes up a millionaire. So why is the bakery suddenly the richest place in town? 🍞💸\nWould you still go to work?",
+    "hashtags": ["whatif", "money", "economics", "inflation", "learnontiktok"]
+  },
+  "3": {
+    "caption": "The Moon vanishes tonight. The scary part isn't the dark nights 🌑🌊\nDid you know the Moon does this?",
+    "hashtags": ["whatif", "space", "moon", "science", "learnontiktok"]
+  },
+  "2": {
+    "caption": "Every coin and bill disappears overnight. How long until people invent money again? 🪙\nGuess before the end.",
+    "hashtags": ["whatif", "money", "history", "economics", "learnontiktok"]
+  },
+  "4": {
+    "caption": "Same bread. Same baker. So why does it cost more every year? 🍞📈\nThe answer is hiding in a pile of shells.",
+    "hashtags": ["inflation", "money", "economics", "personalfinance", "learnontiktok"]
+  },
+  "6": {
+    "caption": "The internet switches off for a whole week. Day 5 is the wildest 🗺️📵\nWhat would you miss first?",
+    "hashtags": ["whatif", "internet", "technology", "thoughtexperiment", "learnontiktok"]
+  },
+  "5": {
+    "caption": "Three fishermen. One lake nobody owns. Why does it end up empty? 🎣\nOnce you see this, you see it everywhere.",
+    "hashtags": ["economics", "tragedyofthecommons", "psychology", "lifelessons", "learnontiktok"]
+  },
+  "7": {
+    "caption": "Two farmers. One works twice as hard. The lazy one wins 🚜\nWork hard, or work smart?",
+    "hashtags": ["lifelessons", "productivity", "worksmarter", "mindset", "learnontiktok"]
+  },
+  "8": {
+    "caption": "One coin a day sounds like nothing. Wait until you see year 30 🪙➡️💰\nAre you the candy brother or the jar brother?",
+    "hashtags": ["compoundinterest", "saving", "personalfinance", "money", "learnontiktok"]
+  },
+  "13": {
+    "caption": "Two villagers win a mountain of gold. Only one is still rich 10 years later 🏰\nWhat would you buy first?",
+    "hashtags": ["lottery", "money", "personalfinance", "financialliteracy", "learnontiktok"]
+  },
+  "19": {
+    "caption": "Earth stops spinning for ONE second. Everything on it doesn't 🌍💨\nHow fast do you think you're moving right now?",
+    "hashtags": ["whatif", "earth", "physics", "science", "learnontiktok"]
+  },
+  "21": {
+    "caption": "One friend buys a steak. The other buys a calf. Months later, guess who's buying from who 🐄\nSteak or calf?",
+    "hashtags": ["assets", "money", "personalfinance", "financialliteracy", "learnontiktok"]
+  },
+  "24": {
+    "caption": "5 coins a day on coffee. Now stack it up for 10 years ☕🪙\nWhat's your daily \"coffee\"?",
+    "hashtags": ["saving", "personalfinance", "money", "budgeting", "learnontiktok"]
+  },
+  "30": {
+    "caption": "Everyone gets the exact same coin. 10 years later they live in 3 different worlds 🪙🪙🪙\nWhich path are you on?",
+    "hashtags": ["money", "lifelessons", "personalfinance", "mindset", "learnontiktok"]
+  }
+}

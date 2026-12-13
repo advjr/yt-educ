@@ -52,7 +52,8 @@ Vercel serves the same `index.html` as static files. There is no server there, s
 | Shown | Source |
 |---|---|
 | Content plan | `content/month-01.csv` |
-| Post dates and platforms | `data/schedule.json` (posting days, start date, the 13 scheduled topics) |
+| Post dates and platforms | `data/schedule.json` (posting days, start date, post time and time zone, the 13 scheduled topics) |
+| Post captions and hashtags | `content/posts.json`, keyed by topic day. Shown on the TikTok screen with copy buttons. |
 | Credits | `higgsfield account status` / `transactions`, cached for 60 s |
 | Video previews | `output/day-01/final.mp4` (plus an optional `thumb.jpg`). The folder number is the topic's `day` in the CSV. |
 | Status, credits used, posting | `data/videos.json` |
