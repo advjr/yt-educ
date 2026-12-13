@@ -12,7 +12,7 @@
 <meta name="apple-mobile-web-app-title" content="ShReels">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
-<link rel="icon" href="/icons/icon-192.png" type="image/png">
+<link rel="icon" href="/icons/mark-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
 /* YouTube palette: red #FF0000, near-black #0F0F0F, white, greys. */
@@ -55,7 +55,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
 }
 .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 17px; letter-spacing: -.01em; }
-.logo { width: 32px; height: 32px; border-radius: 9px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-weight: 800; font-size: 19px; }
+.logo { width: 34px; height: 34px; border-radius: 9px; display: block; flex: none; }
 .topbar .spacer { flex: 1; }
 .icon-btn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); }
 .icon-btn:hover { background: var(--surface-2); }
@@ -247,7 +247,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
 
 <div class="app">
   <aside class="side" aria-label="Main">
-    <div class="brand"><span class="logo">S</span>ShReels</div>
+    <div class="brand"><img class="logo" src="/icons/mark-192.png" alt="" width="34" height="34">ShReels</div>
     <nav id="sideNav"></nav>
     <div class="foot">
       <span class="pill" id="sideCredits"><span class="dot"></span>…</span>
@@ -256,7 +256,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
   </aside>
 
   <header class="topbar">
-    <div class="brand"><span class="logo">S</span>ShReels</div>
+    <div class="brand"><img class="logo" src="/icons/mark-192.png" alt="" width="34" height="34">ShReels</div>
     <span class="spacer"></span>
     <span class="pill" id="topCredits"><span class="dot"></span>…</span>
     <button class="icon-btn" data-action="settings" aria-label="App info"><svg class="i"><use href="#i-gear"/></svg></button>
