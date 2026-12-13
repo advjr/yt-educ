@@ -2,7 +2,28 @@
 
 The page is `index.html` in the project root, next to `plan.md`. This folder holds its server (`server.mjs`) and app files (`public/`: manifest, service worker, icons).
 
-A view-only web app that shows the content plan, your Higgsfield credits, video previews and posting status. Nothing is edited from the app. You can install it as an app on your PC or phone.
+A web app that shows the content plan, your Higgsfield credits, video previews and posting status. You can install it as an app on your PC or phone.
+
+The only thing you change from the app is **plan approval**: approve each topic, or request changes with a note, before it gets made. Videos are never approved in the app.
+
+## Plan approvals
+
+| Where | Stored in | Who can change it |
+|---|---|---|
+| Online (Vercel) | `approvals.json` in a private Vercel Blob store, through `api/approvals.js` | Anyone with the PIN in the `APPROVAL_PIN` environment variable. Each device asks for the PIN once. |
+| Local app | `data/approvals.json` (not committed) | This PC, or a phone that has the LAN key |
+
+To read the approvals from a script or a scheduled Claude Code task:
+
+```
+GET https://yt-educ.vercel.app/api/approvals
+→ { "approvals": { "1": { "status": "approved", "note": "", "at": "…" },
+                   "3": { "status": "changes", "note": "Make the ending less scary", "at": "…" } } }
+```
+
+- **Status values:** a topic with no entry is still awaiting approval. `changes` means the script should be rewritten using the note.
+- **Rule for the pipeline:** only make videos for topics with `approved` status.
+- **Setup on Vercel:** create a **private** Blob store and connect it to the project, then add an `APPROVAL_PIN` environment variable (Production) and redeploy. Until both exist, the online app hides the approval buttons.
 
 ## Start it
 

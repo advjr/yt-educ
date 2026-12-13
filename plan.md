@@ -125,6 +125,8 @@ Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT v
 
 - **Credit check:** after video 3, if the average is under 55 credits a video, add a Sunday post. If credits run short, drop to 2 animated clips per video (saves about 15 credits a video).
 
+- **Approval (decided 2026-12-14):** the content plan is approved topic by topic in the ShReels app (https://yt-educ.vercel.app). Videos are not approved. The pipeline only makes topics that are `approved` in `GET /api/approvals`, and rewrites topics marked `changes` using the note. This replaces the video review gate in decision 9.
+
 ## Next action
 
 Write week 1 of the content plan: 7 What If topics ranked by hook strength, then the full script, shot list, image prompts, animation prompts and captions for video 1, as the test for credit cost.

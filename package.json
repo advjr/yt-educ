@@ -7,5 +7,8 @@
     "dashboard:lan": "node dashboard/server.mjs --lan",
     "sync": "node dashboard/sync.mjs",
     "sync:push": "node dashboard/sync.mjs --push"
+  },
+  "dependencies": {
+    "@vercel/blob": "^2.9.0"
   }
 }

@@ -181,6 +181,8 @@ h2 { font-size: 15px; margin: 0 0 12px; letter-spacing: -.005em; }
 .vbody b { font-size: 14.5px; line-height: 1.3; }
 .vbody .meta { font-size: 12.5px; color: var(--muted); font-weight: 600; }
 .vnote { font-size: 13px; padding: 8px 10px; border-radius: 10px; background: color-mix(in srgb, var(--s-fix) 10%, transparent); }
+.appr { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid var(--line); }
+dialog .actions.rev { flex-direction: row-reverse; justify-content: flex-start; }
 
 /* ---------- channels ---------- */
 .conn { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); margin-bottom: 22px; }
@@ -252,6 +254,31 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
   <nav class="tabbar" id="tabNav" aria-label="Main"></nav>
 </div>
 
+<dialog id="pinDlg">
+  <form method="dialog">
+    <h2>Enter your approval PIN</h2>
+    <p class="help">Needed once on each device. It's the PIN saved in Vercel as <code>APPROVAL_PIN</code>.</p>
+    <label><span class="sr">PIN</span><input name="v" type="password" autocomplete="current-password" required></label>
+    <div class="actions rev">
+      <button class="btn primary" value="ok">Continue</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="noteDlg">
+  <form method="dialog">
+    <h2>What should change?</h2>
+    <label><span class="sr">Change request</span>
+      <textarea name="v" placeholder="Example: make the hook about a pizza, not bread" required></textarea>
+    </label>
+    <div class="actions rev">
+      <button class="btn primary" value="ok">Save request</button>
+      <button class="btn" value="cancel" formnovalidate>Cancel</button>
+    </div>
+  </form>
+</dialog>
+
 <dialog id="settingsDlg">
   <form method="dialog" id="settingsForm">
     <h2>App info</h2>
@@ -288,7 +315,7 @@ const PSTATUS = {
 const SERIES = { Money: '--money', World: '--world', Life: '--life' };
 const PLAT_INITIAL = { youtube: '▶', tiktok: '♪', instagram: '◎', facebook: 'f' };
 
-const S = { data: null, offline: false, error: null, planTab: 'month', series: 'All', vfilter: 'all', installEvt: null };
+const S = { data: null, offline: false, error: null, planTab: 'month', series: 'All', vfilter: 'all', installEvt: null, appr: { ok: false, canWrite: false, map: {} } };
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = new Intl.NumberFormat();
@@ -381,9 +408,82 @@ async function load(refresh) {
     try { S.data = await loadStatic(); S.offline = false; S.error = null; }
     catch { S.error = S.data ? null : e.message; S.offline = !!S.data; }
   }
+  await loadApprovals();
   render();
 }
 const isLive = () => S.data?.mode === 'live';
+
+// ---------- plan approvals (content plan only, never videos) ----------
+const APPROVAL = {
+  pending:  { label: 'Awaiting approval', c: '--s-review' },
+  approved: { label: 'Plan approved',     c: '--s-posted' },
+  changes:  { label: 'Changes requested', c: '--s-fix' },
+};
+const approvalOf = t => S.appr.map[t.id]?.status || 'pending';
+const PIN_KEY = 'shreels-approval-pin';
+
+async function loadApprovals() {
+  try {
+    const r = await fetch('/api/approvals', { cache: 'no-store' });
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error();
+    const j = await r.json();
+    S.appr = { ok: true, canWrite: !!j.canWrite, map: j.approvals || {} };
+  } catch {
+    S.appr = { ...S.appr, ok: false };
+  }
+}
+
+function ask(id) {
+  const dlg = $(id), form = dlg.querySelector('form');
+  form.reset();
+  return new Promise(resolve => {
+    dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok' ? form.v.value.trim() : null), { once: true });
+    dlg.showModal();
+  });
+}
+
+async function sendApprovals(items, retried) {
+  const headers = { 'Content-Type': 'application/json' };
+  if (!isLive()) {
+    let pin = localStorage.getItem(PIN_KEY);
+    if (!pin) { pin = await ask('#pinDlg'); if (!pin) return; localStorage.setItem(PIN_KEY, pin); }
+    headers['x-approval-pin'] = pin;
+  }
+  let r;
+  try { r = await fetch('/api/approvals', { method: 'POST', headers, body: JSON.stringify({ items }) }); }
+  catch { return toast("Couldn't save. Check your connection."); }
+  const j = await r.json().catch(() => ({}));
+  if (r.status === 401 && !retried) {
+    localStorage.removeItem(PIN_KEY);
+    toast('Wrong PIN, try again');
+    return sendApprovals(items, true);
+  }
+  if (!r.ok) return toast(j.error || "Couldn't save the approval");
+  S.appr.map = j.approvals || S.appr.map;
+  render();
+  const s = items[0].status;
+  toast(items.length > 1 ? `Approved ${items.length} plans` : s === 'approved' ? 'Plan approved' : s === 'changes' ? 'Change request saved' : 'Decision cleared');
+}
+
+async function decide(days, status) {
+  let note = '';
+  if (status === 'changes') { note = await ask('#noteDlg'); if (note === null) return; }
+  await sendApprovals(days.map(day => ({ day: Number(day), status, note })));
+}
+
+function approvalBlock(t) {
+  if (!S.appr.ok || t.status !== 'planned') return '';
+  const a = S.appr.map[t.id] || {};
+  const st = a.status || 'pending';
+  if (!S.appr.canWrite) return `<p class="small muted">Approvals aren't switched on yet.</p>`;
+  const when = a.at ? new Date(a.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) : '';
+  return `<div class="appr">
+    ${st === 'changes' && a.note ? `<div class="vnote" style="flex-basis:100%"><b>Changes requested:</b> ${esc(a.note)}</div>` : ''}
+    ${st === 'approved' ? `<span class="small muted">Approved ${esc(when)}</span>` : `<button class="btn sm primary" data-appr="approved" data-day="${t.id}">Approve plan</button>`}
+    ${st !== 'approved' ? `<button class="btn sm" data-appr="changes" data-day="${t.id}">${st === 'changes' ? 'Edit request' : 'Request changes'}</button>` : ''}
+    ${st !== 'pending' ? `<button class="text-btn small" data-appr="pending" data-day="${t.id}">Undo</button>` : ''}
+  </div>`;
+}
 
 const scheduled = () => (S.data?.topics || []).filter(t => t.scheduled).sort((a, b) => a.order - b.order);
 function creditStats() {
@@ -457,6 +557,18 @@ function viewOverview() {
       <div class="legend">${segs.map(s => `<span><i style="background:var(${s[2]})"></i>${s[0]} <b>${s[1]}</b></span>`).join('')}</div>
     </section>
 
+    ${S.appr.ok ? (() => {
+      const plans = list.filter(t => t.status === 'planned');
+      const n = st => plans.filter(t => approvalOf(t) === st).length;
+      const parts = [['Approved', n('approved'), '--s-posted'], ['Awaiting', n('pending'), '--s-review'], ['Changes', n('changes'), '--s-fix']];
+      return `<section class="card">
+      <div class="card-head"><h2>Plan approval</h2><a class="text-btn small" href="#plan">Review plans</a></div>
+      ${plans.length ? `<div class="meter" style="height:14px">${parts.filter(p => p[1]).map(p => `<span style="width:${(p[1] / plans.length) * 100}%;background:var(${p[2]})"></span>`).join('')}</div>
+      <div class="legend">${parts.map(p => `<span><i style="background:var(${p[2]})"></i>${p[0]} <b>${p[1]}</b></span>`).join('')}</div>`
+        : `<div class="empty">Every plan this month is already made.</div>`}
+    </section>`;
+    })() : ''}
+
     <section class="card">
       <div class="card-head"><h2>Ready to post</h2><a class="text-btn small" href="#videos">All videos</a></div>
       ${ready.length ? `<div class="rows">${ready.map(t => `
@@ -479,9 +591,11 @@ function viewPlan(openId) {
   if (S.series !== 'All') items = items.filter(t => t.series === S.series);
   const nMonth = all.filter(t => t.scheduled).length;
   const seg = (id, label) => `<button data-plan-tab="${id}" aria-pressed="${S.planTab === id}">${label}</button>`;
+  const awaiting = S.appr.ok && S.appr.canWrite ? items.filter(t => t.status === 'planned' && approvalOf(t) === 'pending') : [];
   return `
   <h1>Content plan</h1>
-  <p class="sub">Tap a video to see its hook, story and the shots to animate.</p>
+  <p class="sub">Tap a video to see its hook, story and the shots to animate.${S.appr.ok ? ' Approve each plan before it gets made.' : ''}</p>
+  ${awaiting.length > 1 ? `<button class="btn primary" data-appr-all="${awaiting.map(t => t.id).join(',')}" style="margin-bottom:14px">Approve all ${awaiting.length} awaiting</button>` : ''}
   <div class="toolbar">
     <div class="seg" role="group" aria-label="Which videos">${seg('month', `This month (${nMonth})`)}${seg('backlog', `Later (${all.length - nMonth})`)}${seg('all', `All (${all.length})`)}</div>
     <div class="chips" role="group" aria-label="Series">${['All', 'Money', 'World', 'Life'].map(s => `<button data-series="${s}" aria-pressed="${S.series === s}">${s}</button>`).join('')}</div>
@@ -491,7 +605,7 @@ function viewPlan(openId) {
     <details id="topic-${t.id}" ${String(t.id) === openId ? 'open' : ''}>
       <summary>
         ${t.postDate ? dateBlock(t.postDate) : `<span class="num">#${t.id}</span>`}
-        <span class="t"><b>${esc(t.title)}</b><span>${tag(t.series)}${chip(t.status)}</span></span>
+        <span class="t"><b>${esc(t.title)}</b><span>${tag(t.series)}${S.appr.ok && t.status === 'planned' ? chip(approvalOf(t), APPROVAL) : chip(t.status)}</span></span>
         ${icon('chev', 'class="i chev"')}
       </summary>
       <div class="body">
@@ -500,6 +614,7 @@ function viewPlan(openId) {
         <div><h3>Payoff</h3><p>${esc(t.payoff)}</p></div>
         <div><h3>Shots to animate</h3><div class="shots">${t.animate.split(';').map(s => s.trim()).filter(Boolean).map(s => `<span>${esc(s)}</span>`).join('')}</div></div>
         ${t.note ? `<div class="vnote"><b>Note:</b> ${esc(t.note)}</div>` : ''}
+        ${approvalBlock(t)}
       </div>
     </details>`).join('') : `<div class="empty">No videos match this filter.</div>`}
   </div>`;
@@ -595,14 +710,18 @@ function render() {
   }
   const banner = S.offline ? `<div class="banner">You're offline. Showing the last saved data.</div>` : '';
   const html = { overview: viewOverview, plan: () => viewPlan(arg), videos: viewVideos, channels: viewChannels }[view]();
+  const openIds = [...main.querySelectorAll('details[open]')].map(d => d.id); // keep expanded topics open on refresh
   main.innerHTML = `${banner}<div class="view">${html}</div>`;
+  openIds.forEach(id => document.getElementById(id)?.setAttribute('open', ''));
   if (view === 'plan' && arg) document.getElementById('topic-' + arg)?.scrollIntoView({ block: 'center' });
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-action],[data-plan-tab],[data-series],[data-vfilter]');
+  const el = e.target.closest('[data-action],[data-plan-tab],[data-series],[data-vfilter],[data-appr],[data-appr-all]');
   if (!el) return;
   const d = el.dataset;
+  if (d.appr) return decide([d.day], d.appr);
+  if (d.apprAll) return decide(d.apprAll.split(','), 'approved');
   if (d.action === 'refresh') { toast('Refreshing credits…'); load(true); }
   else if (d.action === 'settings') openSettings();
   else if (d.action === 'install' && S.installEvt) { S.installEvt.prompt(); S.installEvt = null; }

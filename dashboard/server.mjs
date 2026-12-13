@@ -1,4 +1,4 @@
-// ShReels dashboard server (view-only). Node built-ins only.
+// ShReels dashboard server: read-only, apart from plan approvals. Node built-ins only.
 // Usage:  node dashboard/server.mjs          (this PC only)
 //         node dashboard/server.mjs --lan    (also phones on the same Wi-Fi, needs the key link)
 import http from 'node:http';
@@ -9,6 +9,7 @@ import os from 'node:os';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { readCredits } from './higgsfield.mjs';
+import { handleApprovals } from '../lib/approvals-core.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'dashboard', 'public');
@@ -18,6 +19,15 @@ const PLAN_CSV = path.join(ROOT, 'content', 'month-01.csv');
 const SCHEDULE = path.join(DATA, 'schedule.json');
 const VIDEOS = path.join(DATA, 'videos.json');
 const KEY_FILE = path.join(DATA, '.dashboard-key');
+const APPROVALS = path.join(DATA, 'approvals.json');
+// Local copy of the approvals; the online version keeps them in Vercel Blob instead.
+const approvalStore = {
+  read: () => readJson(APPROVALS, {}),
+  write: async data => {
+    await fsp.writeFile(`${APPROVALS}.tmp`, JSON.stringify(data, null, 2) + '\n');
+    await fsp.rename(`${APPROVALS}.tmp`, APPROVALS);
+  },
+};
 
 const LAN = process.argv.includes('--lan');
 const HOST = LAN ? '0.0.0.0' : '127.0.0.1';
@@ -195,6 +205,18 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ...state, credits });
     }
     if (p === '/api/credits' && req.method === 'GET') return send(res, 200, await getCredits(true));
+
+    if (p === '/api/approvals' && (req.method === 'GET' || req.method === 'POST')) {
+      let body = null;
+      if (req.method === 'POST') {
+        let raw = '';
+        for await (const chunk of req) { raw += chunk; if (raw.length > 1e5) return send(res, 413, { error: 'too large' }); }
+        try { body = JSON.parse(raw); } catch { /* handled as a bad request */ }
+      }
+      // Only this PC (or a phone holding the LAN key) can reach this server, so no PIN is needed here.
+      const r = await handleApprovals({ method: req.method, body, store: approvalStore, requirePin: false });
+      return send(res, r.code, r.json);
+    }
 
     // On a phone, the installed app opens with its own cookie jar, so it must start with the key.
     if (p === '/manifest.webmanifest' && LAN) {
