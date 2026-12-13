@@ -2,7 +2,7 @@
 
 The page is `index.html` in the project root, next to `plan.md`. This folder holds its server (`server.mjs`) and app files (`public/`: manifest, service worker, icons).
 
-A local web app that shows the content plan, your Higgsfield credits, video previews and posting status. You can install it as an app on your PC or phone.
+A view-only web app that shows the content plan, your Higgsfield credits, video previews and posting status. Nothing is edited from the app. You can install it as an app on your PC or phone.
 
 ## Start it
 
@@ -20,7 +20,7 @@ The app only works while the server is running on the PC.
 
 ## Online version (Vercel)
 
-Vercel serves the same `index.html` as static files. There is no server there, so the page reads `content/month-01.csv` and `data/*.json` directly. It is view-only: Approve, Fix and changing the start date only work in the local app.
+Vercel serves the same `index.html` as static files. There is no server there, so the page reads `content/month-01.csv` and `data/*.json` directly.
 
 - **Credits:** run `npm run sync:push` on the PC. It saves the balance to `data/credits.json` (no email) and pushes, so Vercel redeploys with the new number.
 - **Status:** the same push updates `data/videos.json`.
@@ -56,7 +56,17 @@ The pipeline (or a scheduled Claude Code task) writes entries to `data/videos.js
 }
 ```
 
-- **Video status** values, in order: `planned`, `in_production`, `review`, `needs_fix`, `approved`, `scheduled`, `posted`.
+- **Video status** values, in order:
+
+  | Value | Shown as |
+  |---|---|
+  | `planned` | To make |
+  | `in_production` | Making |
+  | `review` | Ready |
+  | `scheduled` | Scheduled |
+  | `posted` | Posted |
+
+  When a video has a file but no status, it shows as **Ready**.
 - **Platform status** values: `pending`, `scheduled`, `posted`, `failed`.
-- **Review state:** when an `.mp4` appears in `output/day-NN/`, the video shows as **Needs review** until you approve it or send it back from the Videos screen. The Approve and Fix buttons write `approved` or `needs_fix` (with your note) to `data/videos.json`. Only approved videos should be scheduled.
+- **Changing the schedule:** edit `startDate` or `postDays` in `data/schedule.json`, then push.
 - **Connected platforms:** once a posting tool is set up, set `connected: true` (and `via`, such as "Ayrshare") for each platform in `data/schedule.json`.

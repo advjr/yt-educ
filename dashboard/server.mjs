@@ -1,4 +1,4 @@
-// What If Studio dashboard server. Node built-ins only.
+// ShReels dashboard server (view-only). Node built-ins only.
 // Usage:  node dashboard/server.mjs          (this PC only)
 //         node dashboard/server.mjs --lan    (also phones on the same Wi-Fi, needs the key link)
 import http from 'node:http';
@@ -22,16 +22,10 @@ const KEY_FILE = path.join(DATA, '.dashboard-key');
 const LAN = process.argv.includes('--lan');
 const HOST = LAN ? '0.0.0.0' : '127.0.0.1';
 const PORT = Number(process.env.PORT) || 4870;
-const VIDEO_ACTIONS = { approve: 'approved', reject: 'needs_fix', reset: 'review' };
 
 // ---------- helpers ----------
 const readJson = async (file, fallback) => {
   try { return JSON.parse(await fsp.readFile(file, 'utf8')); } catch { return fallback; }
-};
-const writeJson = async (file, data) => {
-  const tmp = `${file}.tmp`;
-  await fsp.writeFile(tmp, JSON.stringify(data, null, 2) + '\n');
-  await fsp.rename(tmp, file);
 };
 
 function parseCsv(text) {
@@ -147,11 +141,6 @@ const send = (res, code, body, type = 'application/json') => {
   res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' });
   res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
 };
-const readBody = req => new Promise((resolve, reject) => {
-  let s = '';
-  req.on('data', c => { s += c; if (s.length > 1e5) req.destroy(); });
-  req.on('end', () => { try { resolve(s ? JSON.parse(s) : {}); } catch (e) { reject(e); } });
-});
 
 async function serveFile(req, res, base, rel) {
   const file = path.resolve(base, '.' + path.sep + decodeURIComponent(rel));
@@ -206,31 +195,6 @@ const server = http.createServer(async (req, res) => {
       return send(res, 200, { ...state, credits });
     }
     if (p === '/api/credits' && req.method === 'GET') return send(res, 200, await getCredits(true));
-
-    const vm = p.match(/^\/api\/videos\/(\d+)$/);
-    if (vm && req.method === 'POST') {
-      const body = await readBody(req);
-      const status = VIDEO_ACTIONS[body.action];
-      if (!status) return send(res, 400, { error: 'action must be approve, reject or reset' });
-      const videos = await readJson(VIDEOS, {});
-      const v = videos[vm[1]] || {};
-      videos[vm[1]] = {
-        ...v, status,
-        note: typeof body.note === 'string' ? body.note.slice(0, 500) : v.note || '',
-        reviewedAt: new Date().toISOString(),
-      };
-      await writeJson(VIDEOS, videos);
-      return send(res, 200, { ok: true, status });
-    }
-
-    if (p === '/api/settings' && req.method === 'POST') {
-      const body = await readBody(req);
-      if (!/^\d{4}-\d{2}-\d{2}$/.test(body.startDate || '')) return send(res, 400, { error: 'startDate must be YYYY-MM-DD' });
-      const schedule = await readJson(SCHEDULE, {});
-      schedule.startDate = body.startDate;
-      await writeJson(SCHEDULE, schedule);
-      return send(res, 200, { ok: true });
-    }
 
     // On a phone, the installed app opens with its own cookie jar, so it must start with the key.
     if (p === '/manifest.webmanifest' && LAN) {
