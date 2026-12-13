@@ -10,7 +10,7 @@ The only thing you change from the app is **plan approval**: approve each topic,
 
 | Where | Stored in | Who can change it |
 |---|---|---|
-| Online (Vercel) | `approvals.json` in a private Vercel Blob store, through `api/approvals.js` | Anyone with the PIN in the `APPROVAL_PIN` environment variable. Each device asks for the PIN once. |
+| Online (Vercel) | `approvals.json` in a private Vercel Blob store, through `api/approvals.js` | Anyone who opens the site. There is no PIN, by the owner's choice (2026-12-14). |
 | Local app | `data/approvals.json` (not committed) | This PC, or a phone that has the LAN key |
 
 To read the approvals from a script or a scheduled Claude Code task:
@@ -23,7 +23,7 @@ GET https://yt-educ.vercel.app/api/approvals
 
 - **Status values:** a topic with no entry is still awaiting approval. `changes` means the script should be rewritten using the note.
 - **Rule for the pipeline:** only make videos for topics with `approved` status.
-- **Setup on Vercel:** create a **private** Blob store and connect it to the project, then add an `APPROVAL_PIN` environment variable (Production) and redeploy. Until both exist, the online app hides the approval buttons.
+- **Setup on Vercel:** create a **private** Blob store and connect it to the project, then redeploy.
 
 ## Start it
 

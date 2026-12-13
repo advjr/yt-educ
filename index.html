@@ -267,17 +267,6 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
   <nav class="tabbar" id="tabNav" aria-label="Main"></nav>
 </div>
 
-<dialog id="pinDlg">
-  <form method="dialog">
-    <h2>Enter your approval PIN</h2>
-    <p class="help">Needed once on each device. It's the PIN saved in Vercel as <code>APPROVAL_PIN</code>.</p>
-    <label><span class="sr">PIN</span><input name="v" type="password" autocomplete="current-password" required></label>
-    <div class="actions rev">
-      <button class="btn primary" value="ok">Continue</button>
-      <button class="btn" value="cancel" formnovalidate>Cancel</button>
-    </div>
-  </form>
-</dialog>
 
 <dialog id="noteDlg">
   <form method="dialog">
@@ -457,7 +446,7 @@ const APPROVAL = {
   changes:  { label: 'Changes requested', c: '--s-fix' },
 };
 const approvalOf = t => S.appr.map[t.id]?.status || 'pending';
-const PIN_KEY = 'shreels-approval-pin';
+localStorage.removeItem('shreels-approval-pin'); // left over from when approvals needed a PIN
 
 async function loadApprovals() {
   try {
@@ -479,22 +468,11 @@ function ask(id) {
   });
 }
 
-async function sendApprovals(items, retried) {
-  const headers = { 'Content-Type': 'application/json' };
-  if (!isLive()) {
-    let pin = localStorage.getItem(PIN_KEY);
-    if (!pin) { pin = await ask('#pinDlg'); if (!pin) return; localStorage.setItem(PIN_KEY, pin); }
-    headers['x-approval-pin'] = pin;
-  }
+async function sendApprovals(items) {
   let r;
-  try { r = await fetch('/api/approvals', { method: 'POST', headers, body: JSON.stringify({ items }) }); }
+  try { r = await fetch('/api/approvals', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) }); }
   catch { return toast("Couldn't save. Check your connection."); }
   const j = await r.json().catch(() => ({}));
-  if (r.status === 401 && !retried) {
-    localStorage.removeItem(PIN_KEY);
-    toast('Wrong PIN, try again');
-    return sendApprovals(items, true);
-  }
   if (!r.ok) return toast(j.error || "Couldn't save the approval");
   S.appr.map = j.approvals || S.appr.map;
   render();

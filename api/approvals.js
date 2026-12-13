@@ -1,5 +1,5 @@
 // Vercel Function: saves plan approvals in a private Vercel Blob.
-// Needs a Blob store connected to the project and an APPROVAL_PIN environment variable.
+// Needs a Blob store connected to the project. No PIN: the owner chose open approvals (2026-12-14).
 import { put, get } from '@vercel/blob';
 import { handleApprovals } from '../lib/approvals-core.mjs';
 
@@ -21,14 +21,10 @@ const store = {
 const reply = ({ code, json }) => Response.json(json, { status: code, headers: { 'Cache-Control': 'no-store' } });
 
 export async function GET() {
-  return reply(await handleApprovals({ method: 'GET', store, expectedPin: process.env.APPROVAL_PIN }));
+  return reply(await handleApprovals({ method: 'GET', store, requirePin: false }));
 }
 
 export async function POST(request) {
   const body = await request.json().catch(() => null);
-  return reply(await handleApprovals({
-    method: 'POST', store, body,
-    pin: request.headers.get('x-approval-pin'),
-    expectedPin: process.env.APPROVAL_PIN,
-  }));
+  return reply(await handleApprovals({ method: 'POST', store, body, requirePin: false }));
 }
