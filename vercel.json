@@ -1,0 +1,13 @@
+{
+  "rewrites": [
+    { "source": "/manifest.webmanifest", "destination": "/dashboard/public/manifest.webmanifest" },
+    { "source": "/sw.js", "destination": "/dashboard/public/sw.js" },
+    { "source": "/icons/:path*", "destination": "/dashboard/public/icons/:path*" }
+  ],
+  "headers": [
+    {
+      "source": "/data/(.*)",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+    }
+  ]
+}

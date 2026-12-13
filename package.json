@@ -1,9 +1,11 @@
 {
-  "name": "yt-educ",
+  "name": "shreels",
   "private": true,
   "type": "module",
   "scripts": {
     "dashboard": "node dashboard/server.mjs",
-    "dashboard:lan": "node dashboard/server.mjs --lan"
+    "dashboard:lan": "node dashboard/server.mjs --lan",
+    "sync": "node dashboard/sync.mjs",
+    "sync:push": "node dashboard/sync.mjs --push"
   }
 }

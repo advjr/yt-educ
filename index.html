@@ -3,31 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>What If Studio</title>
-<meta name="description" content="Content plan, credits, previews and posting status for the What If shorts channel.">
-<meta name="theme-color" content="#F6F4EF" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#121316" media="(prefers-color-scheme: dark)">
+<title>ShReels</title>
+<meta name="description" content="ShReels: content plan, credits, previews and posting status for the What If shorts channel.">
+<meta name="theme-color" content="#FFFFFF" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0F0F0F" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="What If">
+<meta name="apple-mobile-web-app-title" content="ShReels">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="/manifest.webmanifest" crossorigin="use-credentials">
 <link rel="icon" href="/icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <style>
+/* YouTube palette: red #FF0000, near-black #0F0F0F, white, greys. */
 :root {
-  --bg: #F6F4EF; --surface: #FFFFFF; --surface-2: #F0EDE6; --ink: #1D1B16; --muted: #6B675E;
-  --line: #E4E0D6; --accent: #F2A900; --accent-ink: #1D1B16; --focus: #2563EB;
-  --money: #D4920F; --world: #2F78C4; --life: #23926F;
-  --s-planned: #8A867D; --s-making: #2F78C4; --s-review: #D4920F; --s-fix: #D0453A;
-  --s-approved: #1F9C8A; --s-scheduled: #7B5BD6; --s-posted: #2E9D4F;
-  --radius: 16px; --shadow: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .04);
+  --bg: #F9F9F9; --surface: #FFFFFF; --surface-2: #F2F2F2; --ink: #0F0F0F; --muted: #606060;
+  --line: #E5E5E5; --accent: #FF0000; --accent-ink: #FFFFFF; --focus: #065FD4;
+  --money: #E0A000; --world: #065FD4; --life: #2BA640;
+  --s-planned: #909090; --s-making: #065FD4; --s-review: #E0A000; --s-fix: #CC0000;
+  --s-approved: #00A3A3; --s-scheduled: #7B5BD6; --s-posted: #2BA640;
+  --radius: 14px; --shadow: 0 1px 2px rgb(0 0 0 / .05), 0 4px 14px rgb(0 0 0 / .04);
   color-scheme: light dark;
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121316; --surface: #1B1D22; --surface-2: #24272D; --ink: #F1EFEA; --muted: #A3A09A;
-    --line: #2E3138; --focus: #7AA7FF; --shadow: none;
+    --bg: #0F0F0F; --surface: #1A1A1A; --surface-2: #272727; --ink: #F1F1F1; --muted: #AAAAAA;
+    --line: #303030; --focus: #3EA6FF; --world: #3EA6FF; --s-making: #3EA6FF; --s-fix: #FF4E45; --shadow: none;
   }
 }
 * { box-sizing: border-box; }
@@ -111,7 +112,7 @@ h2 { font-size: 15px; margin: 0 0 12px; letter-spacing: -.005em; }
 .chip::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
 .chip.plain::before { display: none; }
 .tag { display: inline-block; padding: 2px 9px; border-radius: 7px; font-size: 12px; font-weight: 700; letter-spacing: .02em; text-transform: uppercase; background: color-mix(in srgb, var(--c) 14%, transparent); color: color-mix(in srgb, var(--c) 80%, var(--ink)); }
-.banner { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; background: color-mix(in srgb, var(--s-review) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--s-review) 35%, transparent); font-size: 14px; }
+.banner { display: block; padding: 10px 14px; border-radius: 12px; margin-bottom: 16px; background: color-mix(in srgb, var(--s-review) 14%, var(--surface)); border: 1px solid color-mix(in srgb, var(--s-review) 35%, transparent); font-size: 14px; }
 .banner.err { background: color-mix(in srgb, var(--s-fix) 12%, var(--surface)); border-color: color-mix(in srgb, var(--s-fix) 35%, transparent); }
 .empty { padding: 22px; text-align: center; color: var(--muted); border: 1px dashed var(--line); border-radius: 12px; }
 .seg { display: inline-flex; padding: 4px; gap: 4px; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--line); max-width: 100%; overflow-x: auto; }
@@ -146,7 +147,8 @@ h2 { font-size: 15px; margin: 0 0 12px; letter-spacing: -.005em; }
 .row:hover { background: var(--surface-2); }
 .row .t { flex: 1; min-width: 0; font-weight: 600; line-height: 1.3; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .row .d { width: 78px; flex: none; color: var(--muted); font-size: 13px; font-weight: 600; }
-@media (max-width: 520px) { .row .chip { font-size: 0; padding: 4px; gap: 0; } }
+.card { container-type: inline-size; }
+@container (max-width: 420px) { .row .chip { font-size: 0; padding: 4px; gap: 0; } }
 
 /* ---------- plan ---------- */
 .plan { display: grid; gap: 10px; }
@@ -235,7 +237,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
 
 <div class="app">
   <aside class="side" aria-label="Main">
-    <div class="brand"><span class="logo">?</span>What If Studio</div>
+    <div class="brand"><span class="logo">S</span>ShReels</div>
     <nav id="sideNav"></nav>
     <div class="foot">
       <span class="pill" id="sideCredits"><span class="dot"></span>…</span>
@@ -244,7 +246,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
   </aside>
 
   <header class="topbar">
-    <div class="brand"><span class="logo">?</span>What If</div>
+    <div class="brand"><span class="logo">S</span>ShReels</div>
     <span class="spacer"></span>
     <span class="pill" id="topCredits"><span class="dot"></span>…</span>
     <button class="icon-btn" data-action="settings" aria-label="Settings"><svg class="i"><use href="#i-gear"/></svg></button>
@@ -327,19 +329,83 @@ function toast(msg) {
 }
 
 // ---------- data ----------
+// Live mode: the local server (npm run dashboard) answers /api/state with live credits and can save reviews.
+// Static mode: on Vercel there is no server, so the page reads the plan and data files straight from the site.
+function parseCsv(text) {
+  const rows = []; let row = [], field = '', quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') quoted = false;
+      else field += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ',') { row.push(field); field = ''; }
+    else if (c === '\n' || c === '\r') {
+      if (c === '\r' && text[i + 1] === '\n') i++;
+      row.push(field); field = '';
+      if (row.some(v => v !== '')) rows.push(row);
+      row = [];
+    } else field += c;
+  }
+  if (field !== '' || row.length) { row.push(field); rows.push(row); }
+  const [head, ...body] = rows;
+  return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
+}
+function postingDates(startDate, postDays, count) {
+  const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], out = [];
+  const d = new Date(`${startDate}T00:00:00Z`);
+  if (Number.isNaN(d.getTime())) return out;
+  for (let g = 0; out.length < count && g < 400; g++) {
+    if (postDays.includes(names[d.getUTCDay()])) out.push(d.toISOString().slice(0, 10));
+    d.setUTCDate(d.getUTCDate() + 1);
+  }
+  return out;
+}
+async function loadStatic() {
+  const once = (url, text) => fetch(url, { cache: 'no-store' })
+    .then(r => r.ok ? (text ? r.text() : r.json()) : null);
+  const get = (url, text) => once(url, text).catch(() => once(url, text)).catch(() => null);
+  const [csv, schedule, videos, credits] = await Promise.all([
+    get('/content/month-01.csv', true), get('/data/schedule.json'), get('/data/videos.json'), get('/data/credits.json'),
+  ]);
+  if (!csv || !schedule) throw new Error('plan files not found');
+  const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length);
+  const slotOf = Object.fromEntries((schedule.slots || []).map((day, i) => [String(day), i]));
+  const topics = parseCsv(csv).map(t => {
+    const id = String(t.day), v = (videos || {})[id] || {}, slot = slotOf[id];
+    return {
+      id: Number(id), week: Number(t.week), series: t.series, title: t.title, hook: t.hook,
+      story: t.story_engine, payoff: t.payoff, animate: t.animate_shots,
+      scheduled: slot !== undefined, order: slot ?? null, postDate: slot !== undefined ? dates[slot] : null,
+      status: v.status || (v.video ? 'review' : 'planned'), note: v.note || '', credits: v.credits ?? null,
+      video: v.video || null, thumb: v.thumb || null, platforms: v.platforms || {},
+    };
+  });
+  return {
+    schedule, topics, mode: 'static',
+    credits: credits || { error: 'No credit snapshot yet. On your PC, run npm run sync:push.' },
+  };
+}
 async function load(refresh) {
   try {
     const r = await fetch('/api/state' + (refresh ? '?refresh=1' : ''), { cache: 'no-store' });
-    if (!r.ok) throw new Error(`Server answered ${r.status}`);
-    S.offline = r.headers.get('X-From-Cache') === '1';
-    S.data = await r.json();
+    const live = r.ok && (r.headers.get('content-type') || '').includes('json');
+    if (live) {
+      S.offline = r.headers.get('X-From-Cache') === '1';
+      S.data = await r.json();
+    } else {
+      S.data = await loadStatic();
+      S.offline = false;
+    }
     S.error = null;
   } catch (e) {
-    S.error = S.data ? null : e.message;
-    S.offline = true;
+    try { S.data = await loadStatic(); S.offline = false; S.error = null; }
+    catch { S.error = S.data ? null : e.message; S.offline = !!S.data; }
   }
   render();
 }
+const isLive = () => S.data?.mode === 'live';
 
 const scheduled = () => (S.data?.topics || []).filter(t => t.scheduled).sort((a, b) => a.order - b.order);
 function creditStats() {
@@ -372,7 +438,7 @@ function viewOverview() {
   const short = canMake != null && canMake < toMake;
 
   const credits = c.error
-    ? `<div class="banner err">${esc(c.error)}</div><p class="small muted">Run <code>higgsfield auth login</code> on this PC, then refresh.</p>`
+    ? `<div class="banner err">${esc(c.error)}</div>${isLive() ? `<p class="small muted">Run <code>higgsfield auth login</code> on this PC, then refresh.</p>` : ''}`
     : `<div class="big">${c.balance != null ? nf.format(c.balance) : '…'}</div>
        <div class="muted small" style="margin-top:6px">credits left · ${esc((c.plan || plan.name || '').replace(/^./, m => m.toUpperCase()))} plan</div>
        <div class="meter" role="img" aria-label="${Math.round(pctLeft)}% of this month's credits left"><span style="width:${pctLeft}%;background:var(--accent)"></span></div>
@@ -384,7 +450,7 @@ function viewOverview() {
          ${renew ? `<dt>Refills</dt><dd>${esc(renew.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }))}</dd>` : ''}
        </dl>
        ${short ? `<div class="banner" style="margin:14px 0 0">Credits won't cover every video left this month. Use 2 animated clips per video, or top up.</div>` : ''}
-       <p class="small muted" style="margin:12px 0 0">Updated ${c.fetchedAt ? new Date(c.fetchedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '–'}</p>`;
+       <p class="small muted" style="margin:12px 0 0">${isLive() ? 'Updated' : 'Synced from your PC'} ${c.fetchedAt ? new Date(c.fetchedAt).toLocaleString([], isLive() ? { hour: '2-digit', minute: '2-digit' } : { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : '–'}</p>`;
 
   return `
   <h1>Overview</h1>
@@ -471,10 +537,11 @@ function viewVideos() {
   return `
   <h1>Videos</h1>
   <p class="sub">Watch each finished video, then approve it or send it back with a note. Only approved videos get scheduled.</p>
+  ${isLive() ? '' : `<div class="banner">Approve and Fix are saved by the app on your PC (<code>npm run dashboard</code>). This online version is view-only for now.</div>`}
   <div class="toolbar"><div class="seg" role="group" aria-label="Filter">${Object.entries(filters).map(([k, v]) => `<button data-vfilter="${k}" aria-pressed="${S.vfilter === k}">${v}</button>`).join('')}</div></div>
   ${items.length ? `<div class="vgrid">${items.map(t => {
     const st = STATUS[t.status] || STATUS.planned;
-    const canReview = t.video && ['review', 'needs_fix', 'approved'].includes(t.status);
+    const canReview = isLive() && t.video && ['review', 'needs_fix', 'approved'].includes(t.status);
     return `
     <article class="vcard">
       <div class="vprev" style="--c:var(${SERIES[t.series] || '--s-planned'})">
@@ -550,7 +617,7 @@ function render() {
   const main = $('#main');
   if (!S.data) {
     main.innerHTML = S.error
-      ? `<div class="banner err">Can't reach the dashboard server (${esc(S.error)}). Start it on your PC with <code>npm run dashboard</code>.</div>`
+      ? `<div class="banner err">Couldn't load the content plan (${esc(S.error)}). Check your connection and reload.</div>`
       : `<div class="empty">Loading…</div>`;
     return;
   }
@@ -591,7 +658,10 @@ function openSettings() {
   const sch = S.data?.schedule || {};
   const f = $('#settingsForm');
   f.startDate.value = sch.startDate || todayISO();
-  $('#scheduleHelp').innerHTML = `Videos post on <b>${esc((sch.postDays || []).join(', '))}</b>, ${(sch.slots || []).length} this month, starting from this date. Changing it moves every post date.`;
+  f.startDate.disabled = !isLive();
+  f.querySelector('button[value="save"]').hidden = !isLive();
+  $('#scheduleHelp').innerHTML = `Videos post on <b>${esc((sch.postDays || []).join(', '))}</b>, ${(sch.slots || []).length} this month, starting from this date. `
+    + (isLive() ? 'Changing it moves every post date.' : 'To change it, use the app on your PC (<code>npm run dashboard</code>), then push.');
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent);
   $('#installBox').innerHTML = standalone ? `<p class="help">Installed as an app. ✓</p>`

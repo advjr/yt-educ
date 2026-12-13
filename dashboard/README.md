@@ -1,4 +1,4 @@
-# What If Studio dashboard
+# ShReels dashboard
 
 The page is `index.html` in the project root, next to `plan.md`. This folder holds its server (`server.mjs`) and app files (`public/`: manifest, service worker, icons).
 
@@ -17,6 +17,14 @@ To install it, open the page in Chrome or Edge and choose **Install app** from t
 - **iPhone:** in Safari, tap **Share**, then **Add to Home Screen**.
 
 The app only works while the server is running on the PC.
+
+## Online version (Vercel)
+
+Vercel serves the same `index.html` as static files. There is no server there, so the page reads `content/month-01.csv` and `data/*.json` directly. It is view-only: Approve, Fix and changing the start date only work in the local app.
+
+- **Credits:** run `npm run sync:push` on the PC. It saves the balance to `data/credits.json` (no email) and pushes, so Vercel redeploys with the new number.
+- **Status:** the same push updates `data/videos.json`.
+- **Public files:** the GitHub repo is public, so everything deployed (plan, data, `reference.mp4`) can be opened by anyone with the URL.
 
 ## Where the data comes from
 

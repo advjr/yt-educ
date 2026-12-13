@@ -7,8 +7,8 @@ import fsp from 'node:fs/promises';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
-import { exec } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { readCredits } from './higgsfield.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PUBLIC = path.join(ROOT, 'dashboard', 'public');
@@ -91,36 +91,10 @@ async function scanOutput() {
 
 // ---------- Higgsfield credits (cached) ----------
 let creditCache = { at: 0, data: null };
-const run = cmd => new Promise(resolve => {
-  exec(cmd, { timeout: 30000, windowsHide: true }, (err, stdout, stderr) =>
-    resolve(err ? { error: (stderr || err.message).trim().split('\n').pop() } : { stdout }));
-});
 async function getCredits(force) {
   if (!force && creditCache.data && Date.now() - creditCache.at < 60000) return creditCache.data;
-  const [status, tx] = await Promise.all([
-    run('higgsfield account status --json'),
-    run('higgsfield account transactions --size 100 --json'),
-  ]);
-  let data;
-  if (status.error) {
-    data = { error: `Higgsfield CLI: ${status.error}` };
-  } else {
-    const s = JSON.parse(status.stdout);
-    data = { balance: s.credits, plan: s.subscription_plan_type, fetchedAt: new Date().toISOString() };
-    try {
-      const items = JSON.parse(tx.stdout).items || [];
-      const lastGrant = items.find(i => i.action === 'grant');
-      if (lastGrant) {
-        data.cycleStart = lastGrant.created_at;
-        data.granted = lastGrant.credits;
-        data.spentThisCycle = items
-          .filter(i => i.action !== 'grant' && i.created_at >= lastGrant.created_at)
-          .reduce((sum, i) => sum + Math.abs(Number(i.credits) || 0), 0);
-      }
-    } catch { /* transactions are optional */ }
-  }
-  creditCache = { at: Date.now(), data };
-  return data;
+  creditCache = { at: Date.now(), data: await readCredits() };
+  return creditCache.data;
 }
 
 // ---------- state ----------
@@ -148,7 +122,7 @@ async function buildState() {
       platforms: v.platforms || {},
     };
   });
-  return { schedule, topics, generatedAt: new Date().toISOString() };
+  return { schedule, topics, mode: 'live', generatedAt: new Date().toISOString() };
 }
 
 // ---------- LAN access key ----------
@@ -275,7 +249,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`What If Studio dashboard: http://localhost:${PORT}`);
+  console.log(`ShReels dashboard: http://localhost:${PORT}`);
   if (LAN) {
     const ips = Object.values(os.networkInterfaces()).flat()
       .filter(i => i && i.family === 'IPv4' && !i.internal).map(i => i.address);
