@@ -115,13 +115,23 @@ Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT v
 
 - **Plus schedule** (day numbers from `content/month-01.csv`). The other 17 topics carry over to month 2:
 
-| Week | Mon | Wed | Fri |
-|---|---|---|---|
-| 1 | 1 | 3 | 2 |
-| 2 | 4 | 6 | 5 |
-| 3 | 7 | 8 | 13 |
-| 4 | 19 | 21 | 24 |
-| 5 | 30 (recap) | | |
+| Post date (6 PM US Eastern) | Topic |
+|---|---|
+| Wed Dec 16 | 1 |
+| Fri Dec 18 | 3 |
+| Mon Dec 21 | 2 |
+| Wed Dec 23 | 4 |
+| Fri Dec 25 | 6 |
+| Mon Dec 28 | 5 |
+| Wed Dec 30 | 7 |
+| Fri Jan 1 | 8 |
+| Mon Jan 4 | 13 |
+| Wed Jan 6 | 19 |
+| Fri Jan 8 | 21 |
+| Mon Jan 11 | 24 |
+| Wed Jan 13 | 30 (recap) |
+
+- **Start moved (2026-12-14):** from Mon Dec 21 to Wed Dec 16. All 13 posts now fall inside the first Higgsfield credit cycle, which refills around Jan 13.
 
 - **Credit check:** after video 3, if the average is under 55 credits a video, add a Sunday post. If credits run short, drop to 2 animated clips per video (saves about 15 credits a video).
 
