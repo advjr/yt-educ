@@ -142,6 +142,9 @@ Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT v
   - **YouTube** (@TonyyDd), **Facebook** (Clippiex) and **Instagram** (@clippiexx): posted by a Claude Code scheduled task calling each platform's own API. No paid scheduler.
   - **TikTok:** scheduled by hand in TikTok Studio, because the TikTok API keeps posts from unapproved apps private. Revisit Zernio for TikTok only if this gets tedious.
   - **YouTube setup:** Google Cloud OAuth client (Desktop app) saved to `.secrets/google-client.json`, then `npm run youtube:auth`. The Google app must be "In production", or the sign-in expires after 7 days. The first upload is a private test, to check that API uploads aren't locked to private.
+  - **YouTube test (2026-12-14):** an unlisted 5-second test uploaded through the API stayed unlisted, so uploads from the ShReels Google app are not locked to private. No API audit needed.
+  - **Meta:** signed in through the "ShReels Publisher" app (App ID 1184276117391222, Development mode). The Page token never expires. Saved in `.secrets/meta.json`.
+  - **TikTok:** the TikTok for Business connector covers ads only, not posting. Own-app posting stays private until a TikTok audit, and the audit requires a per-post consent screen, which a hands-off scheduler doesn't have. Schedule TikTok by hand in TikTok Studio, or use an already-approved scheduler for TikTok only.
   - **Secrets:** stay in `.secrets/` (git-ignored) locally, and in environment variables for scheduled runs. Never in the repo, which is public.
 
 ## Next action

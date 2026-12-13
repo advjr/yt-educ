@@ -33,7 +33,7 @@
     "youtube": {
       "label": "YouTube Shorts",
       "handle": "@TonyyDd",
-      "connected": false,
+      "connected": true,
       "via": "Claude Code scheduler"
     },
     "tiktok": {
