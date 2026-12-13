@@ -6,10 +6,23 @@
     "note": "Made 2026-12-14. 30 images, 4 animated clips, Arthur narration, 77.8 s.",
     "localFile": "output/day-01/final.mp4",
     "platforms": {
-      "youtube": { "status": "scheduled", "url": "https://youtube.com/shorts/EiHDvpOqDug", "at": "2026-12-16T23:00:00Z" },
-      "tiktok": { "status": "pending" },
-      "instagram": { "status": "pending" },
-      "facebook": { "status": "pending" }
-    }
+      "youtube": {
+        "status": "scheduled",
+        "url": "https://youtube.com/shorts/EiHDvpOqDug",
+        "at": "2026-12-16T23:00:00Z"
+      },
+      "tiktok": {
+        "status": "pending"
+      },
+      "instagram": {
+        "status": "pending"
+      },
+      "facebook": {
+        "status": "pending"
+      }
+    },
+    "video": "/api/media?path=videos/2026-12-14/day-01/final.mp4",
+    "thumb": "/api/media?path=videos/2026-12-14/day-01/thumb.jpg",
+    "week": "2026-12-14"
   }
 }

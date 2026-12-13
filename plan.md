@@ -154,3 +154,8 @@ Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT v
 ## Next action
 
 Write week 1 of the content plan: 7 What If topics ranked by hook strength, then the full script, shot list, image prompts, animation prompts and captions for video 1, as the test for credit cost.
+
+## Video storage (decided 2026-12-14)
+- Finished videos are uploaded with `npm run video:publish -- <day>` to the private Blob store, under `videos/<week Monday>/day-NN/`.
+- Only this week's (and next week's, once ready) videos are kept. Each upload expires on its own a day after its week (Mon–Sun, US Eastern) ends; `npm run video:cleanup` deletes leftovers and clears old links in `data/videos.json`.
+- The dashboard's Videos tab opens on "This week". Past weeks show "Preview removed" with a YouTube link. The local copy in `output/` is untouched.
