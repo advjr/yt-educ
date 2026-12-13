@@ -124,7 +124,8 @@ async function buildState() {
       scheduled: slot !== undefined, order: slot ?? null, postDate: slot !== undefined ? dates[slot] : null,
       status: v.status || (f.video ? 'review' : 'planned'),
       note: v.note || '', credits: v.credits ?? null,
-      video: v.video || f.video || null, thumb: v.thumb || f.thumb || null,
+      // On the PC, play the local file first; the stored copy is for the live site.
+      video: f.video || v.video || null, thumb: f.thumb || v.thumb || null,
       platforms: v.platforms || {},
       post: posts[id] || null, localFile: v.localFile || null,
     };

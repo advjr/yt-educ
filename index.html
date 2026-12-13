@@ -322,7 +322,7 @@ const PSTATUS = {
 const SERIES = { Money: '--money', World: '--world', Life: '--life' };
 const PLAT_INITIAL = { youtube: '▶', tiktok: '♪', instagram: '◎', facebook: 'f' };
 
-const S = { data: null, offline: false, error: null, planTab: 'month', series: 'All', vfilter: 'all', installEvt: null, appr: { ok: false, canWrite: false, map: {} } };
+const S = { data: null, offline: false, error: null, planTab: 'month', series: 'All', vfilter: 'week', installEvt: null, appr: { ok: false, canWrite: false, map: {} } };
 const $ = sel => document.querySelector(sel);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const nf = new Intl.NumberFormat();
@@ -340,6 +340,23 @@ function zonedInstant(iso, time, tz) {
   return new Date(2 * guess - Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute));
 }
 // "6:00 PM EST (7:00 AM Tue your time)" for the schedule's post time, or '' if none is set.
+// Weeks run Monday to Sunday in the channel's time zone. Only this week's and next week's
+// videos are kept in storage; older ones are deleted, so their preview is gone.
+function weekOf(iso) {
+  const ms = Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  return new Date(ms - ((new Date(ms).getUTCDay() + 6) % 7) * 864e5).toISOString().slice(0, 10);
+}
+const addDays = (iso, n) => new Date(Date.parse(iso + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+function channelToday() {
+  const tz = S.data?.schedule?.timezone || 'America/New_York';
+  return new Intl.DateTimeFormat('en-CA', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+}
+function weekState(t) {
+  if (!t.postDate) return 'none';
+  const w = weekOf(t.postDate), now = weekOf(channelToday());
+  return w < now ? 'past' : w === now ? 'this' : w === addDays(now, 7) ? 'next' : 'later';
+}
+
 function postTimeText(iso) {
   const sch = S.data?.schedule || {};
   if (!sch.postTime || !sch.timezone || !iso) return '';
@@ -641,25 +658,33 @@ function viewPlan(openId) {
 }
 
 function viewVideos() {
-  const filters = { all: 'All', ready: 'Ready', scheduled: 'Scheduled', posted: 'Posted' };
+  const filters = { week: 'This week', all: 'All', ready: 'Ready', scheduled: 'Scheduled', posted: 'Posted' };
   let items = scheduled();
   const extra = (S.data?.topics || []).filter(t => !t.scheduled && t.video);
   items = [...items, ...extra];
+  const today = channelToday(), monday = weekOf(today);
+  const fmtShort = iso => new Date(iso + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', day: 'numeric', timeZone: 'UTC' });
+  const weekLabel = `${fmtShort(monday)} – ${fmtShort(addDays(monday, 6))}`;
+  if (S.vfilter === 'week') {
+    items = items.filter(t => weekState(t) === 'this' || (weekState(t) === 'next' && t.video));
+  }
   if (S.vfilter === 'ready') items = items.filter(t => t.status === 'review' || t.status === 'approved');
   if (S.vfilter === 'scheduled') items = items.filter(t => t.status === 'scheduled');
   if (S.vfilter === 'posted') items = items.filter(t => t.status === 'posted');
   return `
   <h1>Videos</h1>
-  <p class="sub">Preview every video for this month. Tap play to watch.</p>
+  <p class="sub">${S.vfilter === 'week' ? `This week, ${esc(weekLabel)}${items.some(t => weekState(t) === 'next') ? ', plus next week’s videos that are ready' : ''}.` : 'Every video this month.'} Tap play to watch. To save space, previews are kept only for this week; after that, watch them on YouTube.</p>
   <div class="toolbar"><div class="seg" role="group" aria-label="Filter">${Object.entries(filters).map(([k, v]) => `<button data-vfilter="${k}" aria-pressed="${S.vfilter === k}">${v}</button>`).join('')}</div></div>
   ${items.length ? `<div class="vgrid">${items.map(t => {
     const st = STATUS[t.status] || STATUS.planned;
     return `
     <article class="vcard">
       <div class="vprev" style="--c:var(${SERIES[t.series] || '--s-planned'})">
-        ${t.video
+        ${t.video && weekState(t) !== 'past'
           ? `<video src="${esc(t.video)}" ${t.thumb ? `poster="${esc(t.thumb)}"` : ''} controls playsinline preload="${t.thumb ? 'none' : 'metadata'}"></video>`
-          : `<div class="vph"><span class="q">?</span>${t.status === 'in_production' ? 'Being made…' : 'Not made yet'}</div>`}
+          : weekState(t) === 'past' && (t.video || t.localFile || t.platforms?.youtube?.url)
+            ? `<div class="vph"><span class="q">✓</span>Preview removed after its week${t.platforms?.youtube?.url ? `<a class="btn" href="${esc(t.platforms.youtube.url)}" target="_blank" rel="noopener">Watch on YouTube</a>` : ''}</div>`
+            : `<div class="vph"><span class="q">?</span>${t.status === 'in_production' ? 'Being made…' : t.localFile ? 'Made, not uploaded yet' : 'Not made yet'}</div>`}
         <span class="chip" style="--c:var(${st.c})">${esc(st.label)}</span>
       </div>
       <div class="vbody">
@@ -667,7 +692,7 @@ function viewVideos() {
         <b>${esc(t.title)}</b>
       </div>
     </article>`;
-  }).join('')}</div>` : `<div class="empty">No videos here yet.</div>`}`;
+  }).join('')}</div>` : `<div class="empty">${S.vfilter === 'week' ? `Nothing posts this week (${esc(weekLabel)}).` : 'No videos here yet.'}</div>`}`;
 }
 
 function viewChannels() {
