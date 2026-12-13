@@ -1,0 +1,9 @@
+{
+  "name": "yt-educ",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dashboard": "node dashboard/server.mjs",
+    "dashboard:lan": "node dashboard/server.mjs --lan"
+  }
+}

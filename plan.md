@@ -1,0 +1,130 @@
+# What If / Imagine If Shorts: Automation Plan
+
+Handoff notes from a Claude chat, written 2026-12-14. Attach this to Claude Code to continue.
+Prices and tool capabilities below come from memory, not live research. Verify before paying.
+
+## Goal
+
+- Faith-neutral "What If" and "Imagine If" AI storytelling shorts, about 1 minute each, with narration.
+- 1 video per day, the same video posted to Instagram Reels, Facebook Reels, YouTube Shorts and TikTok.
+- Budget: a low monthly subscription, but good quality.
+- End state: I give Claude a 1-month content plan, and a scheduled Claude Code task generates the clips, assembles the videos and schedules the posts.
+
+## Key decisions so far
+
+1. **Format:** mostly AI stills with slow zoom or pan, plus a few animated shots. Not a full minute of generated video (too many credits).
+2. **Shot math:** 60 seconds is about 12 to 15 shots of 4 to 5 seconds. Animate only the 3 or 4 key shots (hook, reveal, climax). Keep one style prefix in every image prompt so the whole video looks like one world.
+3. **Script first:** about 150 words per 60 seconds of narration. The first 2 seconds must be a hook (example: "What if the Moon disappeared tonight?").
+4. **Visual hub:** Higgsfield preferred over OpenArt for this niche (camera-move presets, cinematic look). OpenArt is better only if a recurring consistent character is needed. Do not pay for both.
+5. **Subscribe monthly, not annual,** until credit usage per video is measured.
+6. **Narration:** ElevenLabs (API or MCP).
+7. **Assembly:** ffmpeg for stitching, 9:16 at 1080x1920, burned-in captions (Whisper for timing), background music.
+8. **Cadence:** a weekly batch of 7 videos, not 30 separate daily runs. Cheaper, and allows a review step.
+9. **Human review gate:** AI video often has defects (hands, physics, garbled text). Generated videos go to a review folder, and only approved ones get scheduled.
+
+## Credit test (do this before committing to a plan)
+
+1. Make 3 to 5 real videos.
+2. Record credits used per video.
+3. Multiply by 30 and compare to the plan allowance.
+4. If one video uses more than 1/30 of the monthly credits: upgrade, move the video step to Kling directly, or use more stills and fewer animated shots.
+
+Cheaper video models inside hubs (Kling standard, Hailuo, Seedance lite, Wan) can be used for most shots, with premium models reserved for the hook shot.
+
+## Pipeline
+
+| Stage | Tool | Notes |
+|---|---|---|
+| Plan, script, shot list, prompts | Claude | One row of the content plan per video |
+| Images | Higgsfield (via MCP) or fal.ai / Replicate | Same style prefix every prompt |
+| Animated clips | Higgsfield (via MCP), Kling, or fal.ai | 3 to 4 shots per video |
+| Narration | ElevenLabs API or MCP | |
+| Assembly | ffmpeg + Whisper | 9:16, captions, music |
+| Scheduling and posting | Scheduler API (Ayrshare, Publora or Metricool) or each platform API | See risks |
+
+Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT visible in the chat that produced this file (connector directory search and tool search both found nothing). It needs to be added in claude.ai under Settings > Connectors > Add custom connector, using the URL from Higgsfield, then used in a new chat.
+
+## Test plan once the Higgsfield MCP is connected
+
+1. List its tools. Confirm it has real generation tools (text to image, image to video, status check, result download), not only account or gallery tools.
+2. Check which models it can call, and whether calls draw from subscription credits or bill separately.
+3. Run one image and one 5-second clip. Record credits used and what the output is (link or file).
+4. If outputs are links, check whether the Claude Code environment can download them (needed for ffmpeg).
+
+## Posting: platform constraints
+
+- **YouTube:** official API supports scheduled publishing, but uploads from an unaudited Google Cloud project stay private until the project passes audit.
+- **TikTok:** content posting API requires an app audit. Until approved, posts are limited to private.
+- **Instagram and Facebook:** need a Business or Creator account linked to a Facebook Page, then the Graph API. Supported, but setup takes time.
+- **Practical route:** a unified scheduler API (Ayrshare, Publora, Metricool). Connect the four accounts once, then one call schedules to all. Costs a monthly fee but avoids four separate approvals.
+- Turn on the AI-generated content label on each platform.
+- YouTube may demote mass-produced, repetitive content. Keep every script unique (different hook and story, not a template with nouns swapped).
+
+## Risks and open problems
+
+1. **Network limits:** the cloud workspace shell can usually reach only package registries and GitHub. Scheduled runs may be blocked from calling fal.ai, ElevenLabs, Higgsfield result URLs or a scheduler. Workarounds: use MCP connectors (their calls do not go through the shell), or run Claude Code on my own computer where network access is open. Test this first, because it decides the design.
+2. **Approvals:** unattended scheduled runs may stop on actions that need approval. Check the permission mode of the scheduled task.
+3. **Quality control:** keep the weekly review gate (see decision 9).
+4. **Cost drift:** log credits spent per video so overspend is visible.
+
+## Suggested build order
+
+1. Content plan file (CSV or markdown): one row per day with topic, angle, hook, target length.
+2. Manual one-video pipeline: script, images, a few animated clips, voiceover, ffmpeg assembly with captions. Run it once by hand and fix the weak spots.
+3. Connect and test the Higgsfield MCP (and ElevenLabs MCP). Measure credits per video.
+4. Choose the scheduler (Ayrshare, Publora, Metricool or platform APIs) and connect the four accounts.
+5. Weekly scheduled task: generate the next 7 videos, save to a review folder, schedule approved ones.
+6. Monitoring: failure log and credits per video.
+
+## Open questions for Claude Code to settle with me
+
+- Does the Higgsfield MCP expose real generation tools, and what does one video cost in credits?
+- Run the pipeline on my computer or in the cloud (network limits above)?
+- Which scheduler: Ayrshare, Publora, Metricool, or the platforms' own APIs?
+- Style and niche for the first month (topics, visual look, narrator voice)?
+- Is the review step a Drive folder, a chat message, or something else?
+
+## Status (2026-12-14)
+
+- **Higgsfield:** connected through the CLI (`@higgsfield/cli`), not an MCP. Skills are installed in `.agents/skills`. The account is on the free plan.
+- **ElevenLabs:** use ElevenLabs v4 inside Higgsfield (`elevenlabs_v4`). No separate account needed.
+- **CapCut:** not needed. ffmpeg handles assembly.
+- **Whisper:** faster-whisper is installed. Pass it a 16 kHz WAV made with ffmpeg; its own audio decoding fails on this machine because of a PyAV version mismatch.
+- **Measured credit prices** (from `higgsfield generate cost`):
+
+| Model | Use | Credits |
+|---|---|---|
+| GPT Image 2.6, medium quality | image | 1 |
+| Seedream 5.0 Lite | image | 1 |
+| Nano Banana 2 | image | 2 |
+| Kling 4.0 Flash | 5 s clip | 7.5 |
+| Kling 3.0 | 5 s clip | 10 |
+| Hailuo | 6 s clip | 6 |
+| Veo 3.1 Lite | 4 s clip | 6 |
+| Seedance 2.0 | 5 s clip | 22.5 |
+| ElevenLabs v4 | about 175 words | 4.6 |
+
+- **Estimate per video:** about 60 credits, or about 80 with retries. 30 videos a month is about 1,800 to 2,400 credits.
+- **Content:** the style guide, the 30-day plan and the full package for video 1 are in `content/`.
+- **Plan decision:** Higgsfield Plus, monthly ($49, 1,000 credits). Post 3 times a week (Mon, Wed, Fri), 13 videos in the month:
+
+| Credits | Use |
+|---|---|
+| 100 | setup: the Professor Goat reference image and voice tests |
+| 13 × about 70 = about 900 | videos |
+
+- **Plus schedule** (day numbers from `content/month-01.csv`). The other 17 topics carry over to month 2:
+
+| Week | Mon | Wed | Fri |
+|---|---|---|---|
+| 1 | 1 | 3 | 2 |
+| 2 | 4 | 6 | 5 |
+| 3 | 7 | 8 | 13 |
+| 4 | 19 | 21 | 24 |
+| 5 | 30 (recap) | | |
+
+- **Credit check:** after video 3, if the average is under 55 credits a video, add a Sunday post. If credits run short, drop to 2 animated clips per video (saves about 15 credits a video).
+
+## Next action
+
+Write week 1 of the content plan: 7 What If topics ranked by hook strength, then the full script, shot list, image prompts, animation prompts and captions for video 1, as the test for credit cost.
