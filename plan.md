@@ -179,3 +179,5 @@ Write week 1 of the content plan: 7 What If topics ranked by hook strength, then
 - After that the PC can be off: YouTube and Facebook publish on their own schedules, Instagram via the Vercel job, TikTok manually from the dashboard.
 - AI labels: YouTube is set at upload (check in Studio). Meta has no API for it, so label Facebook and Instagram posts by hand or with Cowork.
 - Next batch: week of Dec 28 (topics 5, 7, 8 on Dec 28, 30, Jan 1).
+- AI labels (2026-12-16): YouTube "AI use" = Yes on all five (Cowork checked). Meta's edit screen and API have no AI label, so Facebook/Instagram captions carry "Made with AI 🤖" (lib/meta.mjs captionFor); the five scheduled Facebook Reels were updated. TikTok: turn on "AI-generated content" when uploading.
+- Made for kids: set to No (general audience: money, history, science explainers for teens and adults). Revisit only if the topics start aiming at under-13s.
