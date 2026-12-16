@@ -798,7 +798,7 @@ function viewTikTok() {
       <div class="tk-actions">
         ${t.post ? `<button type="button" class="btn primary" data-copy="${t.id}:all">Copy caption + hashtags</button>
         <button type="button" class="btn" data-copy="${t.id}:tags">Copy hashtags</button>` : ''}
-        ${t.video ? `<a class="btn" href="${esc(t.video)}" download>Download video</a>` : t.localFile ? `<span class="small">Video ready on your PC: <code>${esc(t.localFile)}</code></span>` : `<span class="small muted">Video not made yet</span>`}
+        ${t.video ? `<a class="btn" href="${esc(t.video)}&download=1" download="${esc(videoFileName(t))}">Download video</a>` : t.localFile ? `<span class="small">Video ready on your PC: <code>${esc(t.localFile)}</code></span>` : `<span class="small muted">Video not made yet</span>`}
       </div>
     </article>`;
   };
@@ -825,6 +825,9 @@ function viewTikTok() {
   </ol>
   ${items.length ? `<div class="tklist">${items.map(card).join('')}</div>` : `<div class="empty">Nothing scheduled yet.</div>`}`;
 }
+// File name of a stored video: the last part of its storage path (post date + title, unique per post).
+const videoFileName = t => (new URL(t.video || '', location.origin).searchParams.get('path') || '').split('/').pop() || `day-${t.id}.mp4`;
+
 // A Cowork prompt that schedules the ready TikTok videos by itself, in this browser's time zone.
 function coworkPrompt(ready, sch, tk) {
   const root = (sch.localRoot || '').replace(/[\\/]+$/, '');
@@ -833,8 +836,12 @@ function coworkPrompt(ready, sch, tk) {
     const time = at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     const us = at.toLocaleString('en-US', { timeZone: sch.timezone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
     const local = t.localFile && root ? `${root}\\${t.localFile.replace(/\//g, '\\')}` : '';
-    const file = [t.video ? `download it from ${location.origin}${t.video}` : '', local ? `${t.video ? 'or ' : ''}use the file on this PC: ${local}` : ''].filter(Boolean).join(', ');
+    const name = videoFileName(t);
+    const file = t.video
+      ? `download it from ${location.origin}${t.video}&download=1 . It saves as "${name}". Upload exactly that file (if the browser renamed it, for example "${name.replace(/\.mp4$/, ' (1).mp4')}", it is the same video).${local ? ` If the download fails, use the file on this PC: ${local}` : ''}`
+      : `use the file on this PC: ${local} (every video there is named final.mp4, so check the folder name: ${t.localFile.split('/').slice(-2, -1)[0]})`;
     return `VIDEO ${i + 1}: ${t.title}
+- Video file name: ${t.video ? name : t.localFile}
 - Video file: ${file}
 - Schedule for: ${date} at ${time} (this computer's time zone; that is ${us} in the US)
 - Description (paste exactly, nothing else):
@@ -845,8 +852,8 @@ ${postText(t)}`;
 First open TikTok Studio > Posts and check what is already scheduled. Skip any video below that is already scheduled (same title or same description), so nothing gets posted twice.
 
 For each video:
-1. Get the video file as listed below.
-2. In TikTok Studio click Upload and choose that file. Wait until the upload finishes.
+1. Get the video file as listed below. Its name starts with the post date and contains the title, so each description belongs to exactly one file.
+2. In TikTok Studio click Upload and choose the file whose name matches "Video file name" for this video. Before going on, check the name once more: if it does not match, stop and pick the right file. Wait until the upload finishes.
 3. In the Description box, delete anything already there and paste the description exactly as given.
 4. Open "Show more" (or "More options") and turn ON "AI-generated content". Leave every other setting as it is.
 5. Under "When to post", choose "Schedule" and set the date and time given below.

@@ -31,6 +31,23 @@ function postDateOf(day) {
   return null;
 }
 
+// Title of a topic from content/month-01.csv (fields may be quoted).
+function titleOf(day) {
+  const lines = fs.readFileSync(path.join(ROOT, 'content/month-01.csv'), 'utf8').split(/\r?\n/);
+  const line = lines.find(l => l.startsWith(`${day},`));
+  if (!line) throw new Error(`Topic ${day} is not in the content plan`);
+  const cells = [];
+  let cur = '', q = false;
+  for (const ch of line) {
+    if (ch === '"') q = !q;
+    else if (ch === ',' && !q) { cells.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  cells.push(cur);
+  return cells[3];
+}
+const slugOf = s => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+
 async function cleanup() {
   const res = await fetch(ENDPOINT, {
     method: 'POST', headers: { 'content-type': 'application/json', 'x-upload-secret': secret() },
@@ -63,13 +80,15 @@ async function publish(day) {
   const dir = path.join(ROOT, 'output', `day-${String(day).padStart(2, '0')}`);
   const base = `videos/${week}/day-${String(day).padStart(2, '0')}`;
   const headers = { 'x-upload-secret': secret() };
+  // The stored video gets a unique name (post date + title), so a downloaded file always says which post it is.
+  const videoName = `${postDate}_${slugOf(titleOf(day))}.mp4`;
   const links = {};
-  for (const [name, key] of [['final.mp4', 'video'], ['thumb.jpg', 'thumb']]) {
-    const local = path.join(dir, name);
-    if (!fs.existsSync(local)) { if (key === 'video') throw new Error(`Missing ${local}`); continue; }
-    const size = (fs.statSync(local).size / 1048576).toFixed(1);
+  for (const [local, name, key] of [['final.mp4', videoName, 'video'], ['thumb.jpg', 'thumb.jpg', 'thumb']]) {
+    const src = path.join(dir, local);
+    if (!fs.existsSync(src)) { if (key === 'video') throw new Error(`Missing ${src}`); continue; }
+    const size = (fs.statSync(src).size / 1048576).toFixed(1);
     process.stdout.write(`Uploading ${name} (${size} MB)… `);
-    await uploadPresigned(`${base}/${name}`, await fs.openAsBlob(local), {
+    await uploadPresigned(`${base}/${name}`, await fs.openAsBlob(src), {
       access: 'private', handleUploadUrl: ENDPOINT, headers,
       contentType: name.endsWith('.mp4') ? 'video/mp4' : 'image/jpeg',
     });
@@ -79,6 +98,12 @@ async function publish(day) {
 
   const file = path.join(ROOT, 'data/videos.json');
   const videos = JSON.parse(fs.readFileSync(file, 'utf8'));
+  // Remove an older copy stored under a different name.
+  const old = videos[day]?.video && new URL(videos[day].video, SITE).searchParams.get('path');
+  if (old && old !== `${base}/${videoName}`) {
+    await fetch(ENDPOINT, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify({ type: 'delete', path: old }) });
+    console.log(`Removed the old copy ${old}`);
+  }
   videos[day] = { ...(videos[day] || {}), ...links, week };
   fs.writeFileSync(file, JSON.stringify(videos, null, 2) + '\n');
   console.log(`Saved links for topic ${day} in data/videos.json. Stored until the week of ${week} ends.`);

@@ -26,7 +26,7 @@
         "videoId": "1159992663519319"
       }
     },
-    "video": "/api/media?path=videos/2026-12-14/day-01/final.mp4",
+    "video": "/api/media?path=videos/2026-12-14/day-01/2026-12-16_what-if-everyone-got-a-million-dollars.mp4",
     "thumb": "/api/media?path=videos/2026-12-14/day-01/thumb.jpg",
     "week": "2026-12-14"
   },
@@ -57,7 +57,7 @@
         "videoId": "1465059459029702"
       }
     },
-    "video": "/api/media?path=videos/2026-12-21/day-02/final.mp4",
+    "video": "/api/media?path=videos/2026-12-21/day-02/2026-12-21_what-if-money-vanished-overnight.mp4",
     "thumb": "/api/media?path=videos/2026-12-21/day-02/thumb.jpg",
     "week": "2026-12-21"
   },
@@ -88,7 +88,7 @@
         "videoId": "1150784634625311"
       }
     },
-    "video": "/api/media?path=videos/2026-12-14/day-03/final.mp4",
+    "video": "/api/media?path=videos/2026-12-14/day-03/2026-12-18_what-if-the-moon-disappeared-tonight.mp4",
     "thumb": "/api/media?path=videos/2026-12-14/day-03/thumb.jpg",
     "week": "2026-12-14"
   },
@@ -119,7 +119,7 @@
         "videoId": "1138019185735844"
       }
     },
-    "video": "/api/media?path=videos/2026-12-21/day-04/final.mp4",
+    "video": "/api/media?path=videos/2026-12-21/day-04/2026-12-23_what-if-you-became-pharaoh-at-nine-years-old.mp4",
     "thumb": "/api/media?path=videos/2026-12-21/day-04/thumb.jpg",
     "week": "2026-12-21"
   },
@@ -150,7 +150,7 @@
         "videoId": "969850822726539"
       }
     },
-    "video": "/api/media?path=videos/2026-12-21/day-06/final.mp4",
+    "video": "/api/media?path=videos/2026-12-21/day-06/2026-12-25_what-if-the-internet-shut-down-for-a-week.mp4",
     "thumb": "/api/media?path=videos/2026-12-21/day-06/thumb.jpg",
     "week": "2026-12-21"
   }
