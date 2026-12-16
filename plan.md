@@ -182,3 +182,4 @@ Write week 1 of the content plan: 7 What If topics ranked by hook strength, then
 - AI labels (2026-12-16): YouTube "AI use" = Yes on all five (Cowork checked). Meta's edit screen and API have no AI label, so the owner chose not to put an AI line in captions (removed again from the five Facebook Reels). TikTok: turn on "AI-generated content" when uploading.
 - Made for kids: set to No (general audience: money, history, science explainers for teens and adults). Revisit only if the topics start aiming at under-13s.
 - TikTok: the TikTok tab has a Cowork prompt box (videos ready within 10 days, with download link, local path, caption, AI toggle, local time); it skips anything already scheduled.
+- Stored videos are named <post date>_<title>.mp4 (e.g. 2026-12-16_what-if-everyone-got-a-million-dollars.mp4) so TikTok downloads (?download=1) and the Cowork prompt always match the right caption. Re-running publish-video.mjs removes the older copy.
