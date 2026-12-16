@@ -166,3 +166,10 @@ Write week 1 of the content plan: 7 What If topics ranked by hook strength, then
 - All four scheduled on YouTube at 6 PM ET (Dec 18, 21, 23, 25), with the AI-content label set at upload. About 258 credits in total.
 - Pipeline now: `gen-narration.mjs` (narration + word timings; stdin must stay closed for the Higgsfield CLI) → `fix-words.mjs` (misheard words, US spelling) → `time-shots.mjs` (shots.draft.json cues → shots.json) → `gen-shots.mjs` → `gen-clips.mjs` → `assemble.py` → `youtube-schedule.mjs` → `publish-video.mjs`.
 - CGI style: keep child characters fully clothed (a shirtless boy tripped the image safety filter) and ask for "single full-frame image, no collage".
+
+## Facebook and Instagram posting (built 2026-12-16)
+- Facebook: `node scripts/meta-schedule.mjs <day>` uploads the Reel from the PC and Facebook publishes it itself at 6 PM ET (exact). Videos 1, 2, 3, 4, 6 are scheduled.
+- Instagram: the API can't schedule, so the Vercel Schedule `instagram-post` (Mon/Wed/Fri 18:00 ET, Hobby lands within 15 min) runs `api/social-publish.js`, which posts the day's video from storage. `instagram-retry` (18:30 ET) finishes anything left processing or failed. Status: `/api/social`, shown on the dashboard.
+- Instagram needs the video in storage that week (`publish-video.mjs`), so upload each week's videos before Monday.
+- Vercel env: META_PAGE_TOKEN, META_IG_ID (production). The Page token never expires, but Meta's data access window ends around 2027-03-14: re-run `npm run meta:auth` before then and update META_PAGE_TOKEN.
+- Test Instagram without posting: `node scripts/meta-schedule.mjs <day> --ig-test`.

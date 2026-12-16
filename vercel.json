@@ -1,13 +1,49 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
-    { "source": "/manifest.webmanifest", "destination": "/dashboard/public/manifest.webmanifest" },
-    { "source": "/sw.js", "destination": "/dashboard/public/sw.js" },
-    { "source": "/icons/:path*", "destination": "/dashboard/public/icons/:path*" }
+    {
+      "source": "/manifest.webmanifest",
+      "destination": "/dashboard/public/manifest.webmanifest"
+    },
+    {
+      "source": "/sw.js",
+      "destination": "/dashboard/public/sw.js"
+    },
+    {
+      "source": "/icons/:path*",
+      "destination": "/dashboard/public/icons/:path*"
+    }
   ],
   "headers": [
     {
       "source": "/data/(.*)",
-      "headers": [{ "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }]
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
     }
-  ]
+  ],
+  "functions": {
+    "api/social-publish.js": {
+      "experimentalTriggers": [
+        {
+          "type": "schedule/v1beta"
+        }
+      ]
+    }
+  },
+  "schedules": {
+    "instagram-post": {
+      "schedule": "0 18 * * 1,3,5",
+      "timezone": "America/New_York",
+      "function": "api/social-publish"
+    },
+    "instagram-retry": {
+      "schedule": "30 18 * * 1,3,5",
+      "timezone": "America/New_York",
+      "function": "api/social-publish"
+    }
+  }
 }

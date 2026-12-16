@@ -174,7 +174,14 @@ h2 { font-size: 15px; margin: 0 0 12px; letter-spacing: -.005em; }
 @media (min-width: 720px) { .vgrid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 18px; } }
 .vcard { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
 .vprev { position: relative; aspect-ratio: 9 / 16; background: var(--surface-2); }
-.vprev video, .vprev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+.vprev video, .vprev img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: #000; }
+/* Never crop a video: full screen on a wide monitor shows the whole 9:16 frame with black bars at the sides. */
+video:fullscreen { object-fit: contain !important; width: 100%; height: 100%; background: #000; }
+video:-webkit-full-screen { object-fit: contain !important; width: 100%; height: 100%; background: #000; }
+.vbody .btn.play { justify-self: start; padding: 6px 12px; font-size: 13px; }
+#playerDlg { width: auto; max-width: 96vw; background: #000; border: 0; border-radius: 16px; overflow: hidden; }
+#playerDlg video { display: block; height: min(92vh, 1920px); aspect-ratio: 9 / 16; max-width: 96vw; object-fit: contain; background: #000; }
+#playerDlg .close { position: absolute; top: 10px; right: 10px; z-index: 1; background: rgb(0 0 0 / .55); color: #fff; border: 0; border-radius: 999px; width: 38px; height: 38px; font-size: 22px; line-height: 1; cursor: pointer; }
 .vph { position: absolute; inset: 0; display: grid; place-items: center; align-content: center; gap: 8px; padding: 14px; text-align: center;
   background: linear-gradient(160deg, color-mix(in srgb, var(--c) 30%, var(--surface-2)), var(--surface-2) 70%); color: var(--muted); font-size: 13px; font-weight: 600; }
 .vph .q { font-size: 54px; font-weight: 800; line-height: 1; color: color-mix(in srgb, var(--c) 75%, var(--ink)); opacity: .55; }
@@ -296,6 +303,11 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
   </form>
 </dialog>
 
+<dialog id="playerDlg" aria-label="Video player">
+  <button class="close" type="button" data-action="close-player" aria-label="Close">×</button>
+  <video controls playsinline></video>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -412,15 +424,25 @@ function postingDates(startDate, postDays, count) {
   }
   return out;
 }
+function withLive(platforms, live) {
+  if (!live?.instagram) return platforms;
+  const ig = live.instagram, p = { ...platforms };
+  const status = ig.status === 'posted' || ig.status === 'failed' ? ig.status : (p.instagram?.status || 'scheduled');
+  p.instagram = { ...(p.instagram || {}), status, ...(ig.url ? { url: ig.url } : {}), ...(ig.error ? { error: ig.error } : {}) };
+  return p;
+}
+
 async function loadStatic() {
   const bust = url => url + (url.includes('?') ? '&' : '?') + 't=' + Date.now();
   const once = (url, text) => fetch(bust(url), { cache: 'no-store' })
     .then(r => r.ok ? (text ? r.text() : r.json()) : null);
   const get = (url, text) => once(url, text).catch(() => once(url, text)).catch(() => null);
-  const [csv, schedule, videos, credits, posts] = await Promise.all([
+  const [csv, schedule, videos, credits, posts, social] = await Promise.all([
     get('/content/month-01.csv', true), get('/data/schedule.json'), get('/data/videos.json'), get('/data/credits.json'),
-    get('/content/posts.json'),
+    get('/content/posts.json'), get('/api/social'),
   ]);
+  // Instagram is posted by the cloud job; its live status overrides the planned one.
+  const live = social?.state || {};
   if (!csv || !schedule) throw new Error('plan files not found');
   const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length);
   const slotOf = Object.fromEntries((schedule.slots || []).map((day, i) => [String(day), i]));
@@ -431,7 +453,7 @@ async function loadStatic() {
       story: t.story_engine, payoff: t.payoff, animate: t.animate_shots,
       scheduled: slot !== undefined, order: slot ?? null, postDate: slot !== undefined ? dates[slot] : null,
       status: v.status || (v.video ? 'review' : 'planned'), note: v.note || '', credits: v.credits ?? null,
-      video: v.video || null, thumb: v.thumb || null, platforms: v.platforms || {},
+      video: v.video || null, thumb: v.thumb || null, platforms: withLive(v.platforms || {}, live[id]),
       post: (posts || {})[id] || null, localFile: v.localFile || null,
     };
   });
@@ -690,9 +712,27 @@ function viewVideos() {
       <div class="vbody">
         <span class="meta">${esc(t.postDate ? fmtDate(t.postDate) : 'Not scheduled')}${t.credits != null ? ` · ${t.credits} credits` : ''}</span>
         <b>${esc(t.title)}</b>
+        ${t.video && weekState(t) !== 'past' ? `<button class="btn play" type="button" data-play="${esc(t.video)}" data-poster="${esc(t.thumb || '')}">Watch full size</button>` : ''}
       </div>
     </article>`;
   }).join('')}</div>` : `<div class="empty">${S.vfilter === 'week' ? `Nothing posts this week (${esc(weekLabel)}).` : 'No videos here yet.'}</div>`}`;
+}
+
+document.getElementById('playerDlg').addEventListener('close', e => {
+  const v = e.target.querySelector('video');
+  v.pause();
+  v.removeAttribute('src');
+  v.load();
+});
+
+// Large player: the video at its real 9:16 shape, as tall as the screen allows.
+function openPlayer(src, poster) {
+  const dlg = $('#playerDlg'), v = dlg.querySelector('video');
+  document.querySelectorAll('.vprev video').forEach(x => x.pause());
+  v.poster = poster || '';
+  v.src = src;
+  dlg.showModal();
+  v.play().catch(() => {});
 }
 
 function viewChannels() {
@@ -812,9 +852,13 @@ function render() {
 }
 
 document.addEventListener('click', e => {
-  const el = e.target.closest('[data-action],[data-plan-tab],[data-series],[data-vfilter],[data-appr],[data-appr-all],[data-copy]');
+  // A click on the dark area around the big player closes it.
+  if (e.target.id === 'playerDlg') return e.target.close();
+  const el = e.target.closest('[data-play],[data-action],[data-plan-tab],[data-series],[data-vfilter],[data-appr],[data-appr-all],[data-copy]');
   if (!el) return;
   const d = el.dataset;
+  if (d.play) return openPlayer(d.play, d.poster);
+  if (d.action === 'close-player') return $('#playerDlg').close();
   if (d.copy) return copyPost(d.copy);
   if (d.appr) return decide([d.day], d.appr);
   if (d.apprAll) return decide(d.apprAll.split(','), 'approved');

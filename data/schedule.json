@@ -45,14 +45,14 @@
     "instagram": {
       "label": "Instagram Reels",
       "handle": "@clippiexx",
-      "connected": false,
-      "via": "Claude Code scheduler"
+      "connected": true,
+      "via": "Cloud job on Vercel at post time (within 15 min)"
     },
     "facebook": {
       "label": "Facebook Reels",
       "handle": "Clippiex",
-      "connected": false,
-      "via": "Claude Code scheduler"
+      "connected": true,
+      "via": "Facebook Reels, scheduled ahead from the PC"
     }
   }
 }
