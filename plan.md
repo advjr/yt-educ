@@ -159,3 +159,10 @@ Write week 1 of the content plan: 7 What If topics ranked by hook strength, then
 - Finished videos are uploaded with `npm run video:publish -- <day>` to the private Blob store, under `videos/<week Monday>/day-NN/`.
 - Only this week's (and next week's, once ready) videos are kept. Each upload expires on its own a day after its week (Mon–Sun, US Eastern) ends; `npm run video:cleanup` deletes leftovers and clears old links in `data/videos.json`.
 - The dashboard's Videos tab opens on "This week". Past weeks show "Preview removed" with a YouTube link. The local copy in `output/` is untouched.
+
+## Videos 2, 3, 4, 6 (made 2026-12-16)
+- Styles (random): #3 Moon = silhouette, #2 Money = toytown, #4 Pharaoh = cgi, #6 Internet = night. New goat references: `content/brand/goat-silhouette.png`, `goat-cgi.png`, `goat-night.png`.
+- Topic 4 was rewritten per the owner's note: the life of the young pharaoh Tutankhamun (approval reset to pending for a re-check).
+- All four scheduled on YouTube at 6 PM ET (Dec 18, 21, 23, 25), with the AI-content label set at upload. About 258 credits in total.
+- Pipeline now: `gen-narration.mjs` (narration + word timings; stdin must stay closed for the Higgsfield CLI) → `fix-words.mjs` (misheard words, US spelling) → `time-shots.mjs` (shots.draft.json cues → shots.json) → `gen-shots.mjs` → `gen-clips.mjs` → `assemble.py` → `youtube-schedule.mjs` → `publish-video.mjs`.
+- CGI style: keep child characters fully clothed (a shirtless boy tripped the image safety filter) and ask for "single full-frame image, no collage".

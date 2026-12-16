@@ -50,6 +50,7 @@ const meta = {
     privacyStatus: publishAt ? 'private' : a.privacy,
     ...(publishAt ? { publishAt } : {}),
     selfDeclaredMadeForKids: false,
+    containsSyntheticMedia: true, // AI-generated label (required by our style guide)
   },
 };
 
