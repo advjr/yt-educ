@@ -12,7 +12,9 @@
         "at": "2026-12-16T23:00:00Z"
       },
       "tiktok": {
-        "status": "pending"
+        "status": "scheduled",
+        "at": "2026-12-16T23:00:00Z",
+        "via": "TikTok Studio (Cowork)"
       },
       "instagram": {
         "status": "scheduled",
@@ -44,7 +46,9 @@
         "at": "2026-12-21T23:00:00Z"
       },
       "tiktok": {
-        "status": "pending"
+        "status": "scheduled",
+        "at": "2026-12-21T23:00:00Z",
+        "via": "TikTok Studio (Cowork)"
       },
       "instagram": {
         "status": "scheduled",
@@ -76,7 +80,9 @@
         "at": "2026-12-18T23:00:00Z"
       },
       "tiktok": {
-        "status": "pending"
+        "status": "scheduled",
+        "at": "2026-12-18T23:00:00Z",
+        "via": "TikTok Studio (Cowork)"
       },
       "instagram": {
         "status": "scheduled",
@@ -108,7 +114,9 @@
         "at": "2026-12-23T23:00:00Z"
       },
       "tiktok": {
-        "status": "pending"
+        "status": "scheduled",
+        "at": "2026-12-23T23:00:00Z",
+        "via": "TikTok Studio (Cowork)"
       },
       "instagram": {
         "status": "scheduled",
@@ -140,7 +148,9 @@
         "at": "2026-12-25T23:00:00Z"
       },
       "tiktok": {
-        "status": "pending"
+        "status": "scheduled",
+        "at": "2026-12-25T23:00:00Z",
+        "via": "TikTok Studio (Cowork)"
       },
       "instagram": {
         "status": "scheduled",
