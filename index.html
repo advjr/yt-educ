@@ -215,6 +215,9 @@ table.ptable { width: 100%; border-collapse: collapse; background: var(--surface
 .tk-cap { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; font-size: 14.5px; background: var(--surface-2); border-radius: 10px; padding: 12px 14px; margin: 10px 0 12px; }
 .tk-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .steps { margin: 0 0 18px; padding-left: 20px; color: var(--muted); font-size: 14px; }
+.cowork { margin-bottom: 18px; }
+.cowork h2 { font-size: 16px; margin: 0 0 4px; }
+.cowork .tk-cap { max-height: 260px; overflow: auto; font-size: 13px; }
 .steps li { margin: 3px 0; } .steps b { color: var(--ink); }
 @media (max-width: 719px) {
   table.ptable, .ptable tbody, .ptable tr, .ptable td { display: block; }
@@ -799,9 +802,21 @@ function viewTikTok() {
       </div>
     </article>`;
   };
+  const ready = items.filter(({ t, at, past }) => at && !past && at.getTime() - now < 10 * 864e5
+    && (t.video || t.localFile) && t.post && !['scheduled', 'posted'].includes(t.platforms?.tiktok?.status));
+  S.coworkPrompt = ready.length ? coworkPrompt(ready, sch, tk) : '';
   return `
   <h1>TikTok</h1>
-  <p class="sub">Schedule these yourself in TikTok Studio${tk.handle ? ` for ${esc(tk.handle)}` : ''}. Times are shown in your time zone, which is what TikTok Studio uses.</p>
+  <p class="sub">Schedule these in TikTok Studio${tk.handle ? ` for ${esc(tk.handle)}` : ''}, either with Cowork or by hand. Times are shown in your time zone, which is what TikTok Studio uses.</p>
+  <section class="card cowork">
+    <h2>Let Cowork do it</h2>
+    ${ready.length
+      ? `<p class="small muted">Copy this prompt into Cowork. It covers the ${ready.length} video${ready.length > 1 ? 's' : ''} ready to schedule now (TikTok allows up to 10 days ahead) and skips any that are already scheduled, so it is safe to run again.</p>
+    <pre class="tk-cap">${esc(S.coworkPrompt)}</pre>
+    <div class="tk-actions"><button type="button" class="btn primary" data-copy="cowork">Copy Cowork prompt</button></div>`
+      : `<p class="small muted">Nothing to schedule right now. Videos show up here once they are made and within 10 days of posting.</p>`}
+  </section>
+  <p class="small muted" style="margin:0 0 6px"><b>Or by hand:</b></p>
   <ol class="steps">
     <li>Open <b>TikTok Studio</b> (tiktok.com/tiktokstudio) and click <b>Upload</b>. Pick the video.</li>
     <li>Tap <b>Copy caption + hashtags</b> below and paste it into the description.</li>
@@ -810,7 +825,49 @@ function viewTikTok() {
   </ol>
   ${items.length ? `<div class="tklist">${items.map(card).join('')}</div>` : `<div class="empty">Nothing scheduled yet.</div>`}`;
 }
+// A Cowork prompt that schedules the ready TikTok videos by itself, in this browser's time zone.
+function coworkPrompt(ready, sch, tk) {
+  const root = (sch.localRoot || '').replace(/[\\/]+$/, '');
+  const blocks = ready.map(({ t, at }, i) => {
+    const date = at.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
+    const time = at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+    const us = at.toLocaleString('en-US', { timeZone: sch.timezone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
+    const local = t.localFile && root ? `${root}\\${t.localFile.replace(/\//g, '\\')}` : '';
+    const file = [t.video ? `download it from ${location.origin}${t.video}` : '', local ? `${t.video ? 'or ' : ''}use the file on this PC: ${local}` : ''].filter(Boolean).join(', ');
+    return `VIDEO ${i + 1}: ${t.title}
+- Video file: ${file}
+- Schedule for: ${date} at ${time} (this computer's time zone; that is ${us} in the US)
+- Description (paste exactly, nothing else):
+${postText(t)}`;
+  }).join('\n\n');
+  return `Schedule ${ready.length === 1 ? 'this video' : `these ${ready.length} videos`} on TikTok${tk.handle ? ` for ${tk.handle}` : ''} using TikTok Studio (tiktok.com/tiktokstudio) in this browser. Do them one at a time, in order.
+
+First open TikTok Studio > Posts and check what is already scheduled. Skip any video below that is already scheduled (same title or same description), so nothing gets posted twice.
+
+For each video:
+1. Get the video file as listed below.
+2. In TikTok Studio click Upload and choose that file. Wait until the upload finishes.
+3. In the Description box, delete anything already there and paste the description exactly as given.
+4. Open "Show more" (or "More options") and turn ON "AI-generated content". Leave every other setting as it is.
+5. Under "When to post", choose "Schedule" and set the date and time given below.
+6. Click "Schedule" and wait for TikTok to confirm.
+
+Rules:
+- Never post right away. Always use Schedule. If TikTok will not allow the date (it allows up to 10 days ahead), skip that video and say so.
+- Do not add a cover, sound, effects or location, and do not change other posts or account settings.
+- If anything looks different from these steps, stop on that video and describe what you see.
+
+${blocks}
+
+When finished, report for each video: the title, and either the date and time TikTok Studio shows it scheduled for, "already scheduled", or why it was skipped.`;
+}
+
 async function copyPost(spec) {
+  if (spec === 'cowork') {
+    try { await navigator.clipboard.writeText(S.coworkPrompt || ''); toast('Cowork prompt copied'); }
+    catch { toast('Copy failed. Select the text and copy it by hand.'); }
+    return;
+  }
   const [id, what] = spec.split(':');
   const t = (S.data?.topics || []).find(x => String(x.id) === id);
   if (!t?.post) return;
