@@ -173,3 +173,9 @@ Write week 1 of the content plan: 7 What If topics ranked by hook strength, then
 - Instagram needs the video in storage that week (`publish-video.mjs`), so upload each week's videos before Monday.
 - Vercel env: META_PAGE_TOKEN, META_IG_ID (production). The Page token never expires, but Meta's data access window ends around 2027-03-14: re-run `npm run meta:auth` before then and update META_PAGE_TOKEN.
 - Test Instagram without posting: `node scripts/meta-schedule.mjs <day> --ig-test`.
+
+## Production routine (owner's choice, 2026-12-16): weekly batch
+- Once a week, on the PC, Claude Code makes the next week's videos (Mon/Wed/Fri), then for each: `youtube-schedule.mjs`, `meta-schedule.mjs`, `publish-video.mjs`. Do it by the weekend before, so storage holds the week before Monday.
+- After that the PC can be off: YouTube and Facebook publish on their own schedules, Instagram via the Vercel job, TikTok manually from the dashboard.
+- AI labels: YouTube is set at upload (check in Studio). Meta has no API for it, so label Facebook and Instagram posts by hand or with Cowork.
+- Next batch: week of Dec 28 (topics 5, 7, 8 on Dec 28, 30, Jan 1).
