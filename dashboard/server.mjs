@@ -127,7 +127,7 @@ async function buildState() {
       // On the PC, play the local file first; the stored copy is for the live site.
       video: f.video || v.video || null, thumb: f.thumb || v.thumb || null,
       platforms: v.platforms || {},
-      post: posts[id] || null, localFile: v.localFile || null,
+      post: posts[id] || null, localFile: v.localFile || null, tiktokFile: v.tiktokFile || null,
     };
   });
   return { schedule, topics, mode: 'live', generatedAt: new Date().toISOString() };

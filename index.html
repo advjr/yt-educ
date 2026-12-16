@@ -457,7 +457,7 @@ async function loadStatic() {
       scheduled: slot !== undefined, order: slot ?? null, postDate: slot !== undefined ? dates[slot] : null,
       status: v.status || (v.video ? 'review' : 'planned'), note: v.note || '', credits: v.credits ?? null,
       video: v.video || null, thumb: v.thumb || null, platforms: withLive(v.platforms || {}, live[id]),
-      post: (posts || {})[id] || null, localFile: v.localFile || null,
+      post: (posts || {})[id] || null, localFile: v.localFile || null, tiktokFile: v.tiktokFile || null,
     };
   });
   return {
@@ -811,7 +811,12 @@ function viewTikTok() {
   <section class="card cowork">
     <h2>Let Cowork do it</h2>
     ${ready.length
-      ? `<p class="small muted">Copy this prompt into Cowork. It covers the ${ready.length} video${ready.length > 1 ? 's' : ''} ready to schedule now (TikTok allows up to 10 days ahead) and skips any that are already scheduled, so it is safe to run again.</p>
+      ? `<p class="small muted">It covers the ${ready.length} video${ready.length > 1 ? 's' : ''} ready to schedule now (TikTok allows up to 10 days ahead) and skips any that are already scheduled, so it is safe to run again.</p>
+    <ol class="steps" style="margin-bottom:10px">
+      <li>In Cowork, attach these files from <code>${esc((sch.localRoot || '') + '\\output\\tiktok')}</code>. They are small copies made for Cowork (under 10 MB each):
+        <ul>${ready.map(({ t }) => `<li><code>${esc(tiktokName(t))}</code>${t.tiktokFile ? '' : ' <b>(small copy not made yet, ask Claude Code)</b>'}</li>`).join('')}</ul></li>
+      <li>Click <b>Copy Cowork prompt</b>, paste it into the same message, and send.</li>
+    </ol>
     <pre class="tk-cap">${esc(S.coworkPrompt)}</pre>
     <div class="tk-actions"><button type="button" class="btn primary" data-copy="cowork">Copy Cowork prompt</button></div>`
       : `<p class="small muted">Nothing to schedule right now. Videos show up here once they are made and within 10 days of posting.</p>`}
@@ -827,6 +832,8 @@ function viewTikTok() {
 }
 // File name of a stored video: the last part of its storage path (post date + title, unique per post).
 const videoFileName = t => (new URL(t.video || '', location.origin).searchParams.get('path') || '').split('/').pop() || `day-${t.id}.mp4`;
+// The small TikTok copy (under 10 MB, for attaching to Cowork) has the same name.
+const tiktokName = t => (t.tiktokFile || '').split('/').pop() || videoFileName(t);
 
 // A Cowork prompt that schedules the ready TikTok videos by itself, in this browser's time zone.
 function coworkPrompt(ready, sch, tk) {
@@ -835,14 +842,11 @@ function coworkPrompt(ready, sch, tk) {
     const date = at.toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' });
     const time = at.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
     const us = at.toLocaleString('en-US', { timeZone: sch.timezone, weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
-    const local = t.localFile && root ? `${root}\\${t.localFile.replace(/\//g, '\\')}` : '';
-    const name = videoFileName(t);
-    const file = t.video
-      ? `download it from ${location.origin}${t.video}&download=1 . It saves as "${name}". Upload exactly that file (if the browser renamed it, for example "${name.replace(/\.mp4$/, ' (1).mp4')}", it is the same video).${local ? ` If the download fails, use the file on this PC: ${local}` : ''}`
-      : `use the file on this PC: ${local} (every video there is named final.mp4, so check the folder name: ${t.localFile.split('/').slice(-2, -1)[0]})`;
+    const name = tiktokName(t);
+    const local = root ? `${root}\\${(t.tiktokFile || t.localFile || '').replace(/\//g, '\\')}` : '';
     return `VIDEO ${i + 1}: ${t.title}
-- Video file name: ${t.video ? name : t.localFile}
-- Video file: ${file}
+- Video file name: ${name}
+- Video file: the file attached to this chat named "${name}"${local ? ` (it is also on this PC at ${local})` : ''}
 - Schedule for: ${date} at ${time} (this computer's time zone; that is ${us} in the US)
 - Description (paste exactly, nothing else):
 ${postText(t)}`;
@@ -852,8 +856,8 @@ ${postText(t)}`;
 First open TikTok Studio > Posts and check what is already scheduled. Skip any video below that is already scheduled (same title or same description), so nothing gets posted twice.
 
 For each video:
-1. Get the video file as listed below. Its name starts with the post date and contains the title, so each description belongs to exactly one file.
-2. In TikTok Studio click Upload and choose the file whose name matches "Video file name" for this video. Before going on, check the name once more: if it does not match, stop and pick the right file. Wait until the upload finishes.
+1. Find the attached video file named as listed below. Each name starts with the post date and contains the title, so each description belongs to exactly one file. If that file is not attached, skip the video and say so.
+2. In TikTok Studio click Upload and upload the file whose name matches "Video file name" for this video. Before going on, check the name once more: if it does not match, stop and pick the right file. Wait until the upload finishes.
 3. In the Description box, delete anything already there and paste the description exactly as given.
 4. Open "Show more" (or "More options") and turn ON "AI-generated content". Leave every other setting as it is.
 5. Under "When to post", choose "Schedule" and set the date and time given below.

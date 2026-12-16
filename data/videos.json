@@ -28,7 +28,8 @@
     },
     "video": "/api/media?path=videos/2026-12-14/day-01/2026-12-16_what-if-everyone-got-a-million-dollars.mp4",
     "thumb": "/api/media?path=videos/2026-12-14/day-01/thumb.jpg",
-    "week": "2026-12-14"
+    "week": "2026-12-14",
+    "tiktokFile": "output/tiktok/2026-12-16_what-if-everyone-got-a-million-dollars.mp4"
   },
   "2": {
     "status": "scheduled",
@@ -59,7 +60,8 @@
     },
     "video": "/api/media?path=videos/2026-12-21/day-02/2026-12-21_what-if-money-vanished-overnight.mp4",
     "thumb": "/api/media?path=videos/2026-12-21/day-02/thumb.jpg",
-    "week": "2026-12-21"
+    "week": "2026-12-21",
+    "tiktokFile": "output/tiktok/2026-12-21_what-if-money-vanished-overnight.mp4"
   },
   "3": {
     "status": "scheduled",
@@ -90,7 +92,8 @@
     },
     "video": "/api/media?path=videos/2026-12-14/day-03/2026-12-18_what-if-the-moon-disappeared-tonight.mp4",
     "thumb": "/api/media?path=videos/2026-12-14/day-03/thumb.jpg",
-    "week": "2026-12-14"
+    "week": "2026-12-14",
+    "tiktokFile": "output/tiktok/2026-12-18_what-if-the-moon-disappeared-tonight.mp4"
   },
   "4": {
     "status": "scheduled",
@@ -121,7 +124,8 @@
     },
     "video": "/api/media?path=videos/2026-12-21/day-04/2026-12-23_what-if-you-became-pharaoh-at-nine-years-old.mp4",
     "thumb": "/api/media?path=videos/2026-12-21/day-04/thumb.jpg",
-    "week": "2026-12-21"
+    "week": "2026-12-21",
+    "tiktokFile": "output/tiktok/2026-12-23_what-if-you-became-pharaoh-at-nine-years-old.mp4"
   },
   "6": {
     "status": "scheduled",
@@ -152,6 +156,7 @@
     },
     "video": "/api/media?path=videos/2026-12-21/day-06/2026-12-25_what-if-the-internet-shut-down-for-a-week.mp4",
     "thumb": "/api/media?path=videos/2026-12-21/day-06/thumb.jpg",
-    "week": "2026-12-21"
+    "week": "2026-12-21",
+    "tiktokFile": "output/tiktok/2026-12-25_what-if-the-internet-shut-down-for-a-week.mp4"
   }
 }
