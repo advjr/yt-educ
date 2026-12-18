@@ -73,5 +73,5 @@ await writeFile(OUT, JSON.stringify({
 console.log(`Saved to ${path.relative(ROOT, OUT)}.`);
 console.log(`Facebook Page: ${page.name} (token expires: ${expires})`);
 console.log(igAcc ? `Instagram: @${igAcc.username}` : 'Warning: no Instagram account is linked to this Page, or instagram_basic was not granted.');
-const need = ['pages_manage_posts', 'instagram_content_publish'].filter(s => !(dbg.data?.scopes || []).includes(s));
+const need = ['pages_manage_posts', 'instagram_content_publish', 'read_insights', 'instagram_manage_insights'].filter(s => !(dbg.data?.scopes || []).includes(s));
 if (need.length) console.log(`Warning: missing permissions: ${need.join(', ')}. Generate the token again with these ticked.`);

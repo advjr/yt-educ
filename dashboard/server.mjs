@@ -21,6 +21,7 @@ const VIDEOS = path.join(DATA, 'videos.json');
 const POSTS = path.join(ROOT, 'content', 'posts.json');
 const KEY_FILE = path.join(DATA, '.dashboard-key');
 const APPROVALS = path.join(DATA, 'approvals.json');
+const CLOUD = process.env.SHREELS_CLOUD || 'https://yt-educ.vercel.app';
 // Local copy of the approvals; the online version keeps them in Vercel Blob instead.
 const approvalStore = {
   read: () => readJson(APPROVALS, {}),
@@ -220,6 +221,17 @@ const server = http.createServer(async (req, res) => {
       // Only this PC (or a phone holding the LAN key) can reach this server, so no PIN is needed here.
       const r = await handleApprovals({ method: req.method, body, store: approvalStore, requirePin: false });
       return send(res, r.code, r.json);
+    }
+
+    // Engagement numbers are collected in the cloud; the local dashboard shows the same ones.
+    if (p === '/api/stats' && (req.method === 'GET' || req.method === 'POST')) {
+      let raw;
+      if (req.method === 'POST') {
+        raw = '';
+        for await (const chunk of req) { raw += chunk; if (raw.length > 6e4) return send(res, 413, { error: 'too large' }); }
+      }
+      const r = await fetch(CLOUD + '/api/stats', { method: req.method, headers: { 'content-type': 'application/json' }, body: raw });
+      return send(res, r.status, await r.json().catch(() => ({ error: 'bad reply from the cloud' })));
     }
 
     // On a phone, the installed app opens with its own cookie jar, so it must start with the key.

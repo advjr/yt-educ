@@ -65,7 +65,7 @@ svg.i { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-widt
 .pill .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); }
 main { padding: 16px 16px calc(96px + env(safe-area-inset-bottom)); width: 100%; max-width: 1240px; margin: 0 auto; }
 .tabbar {
-  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(5, 1fr);
+  position: fixed; inset: auto 0 0 0; z-index: 20; display: grid; grid-template-columns: repeat(6, 1fr);
   padding: 6px 8px calc(6px + env(safe-area-inset-bottom)); background: color-mix(in srgb, var(--surface) 92%, transparent);
   backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-top: 1px solid var(--line);
 }
@@ -229,6 +229,51 @@ table.ptable { width: 100%; border-collapse: collapse; background: var(--surface
   .ptable td.title { display: block; padding-top: 8px; }
 }
 
+/* ---------- insights ---------- */
+.kpis { display: grid; gap: 12px; grid-template-columns: repeat(2, minmax(0, 1fr)); margin-bottom: 16px; }
+@media (min-width: 720px) { .kpis { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; display: grid; gap: 4px; align-content: start; min-width: 0; }
+.stat .lbl { font-size: 13px; font-weight: 650; color: var(--muted); }
+.stat > b { font-size: 30px; font-weight: 750; letter-spacing: -.02em; line-height: 1.1; }
+.stat.hero { grid-column: 1 / -1; }
+.stat.hero > b { font-size: 52px; }
+@media (min-width: 720px) { .stat.hero { grid-column: auto; } .stat.hero > b { font-size: 48px; } }
+.stat .delta { font-size: 13px; font-weight: 650; color: var(--muted); }
+.stat .delta.up { color: color-mix(in srgb, var(--s-posted) 80%, var(--ink)); }
+.stat .by { font-size: 12px; color: var(--muted); line-height: 1.5; }
+.ins { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-items: start; margin-bottom: 22px; }
+@media (min-width: 720px) { .ins { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { .ins.four { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.ch-head { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.ch-head .grow { flex: 1; min-width: 0; }
+.ch-head .fol { text-align: right; line-height: 1.15; }
+.ch-head .fol b { display: block; font-size: 20px; }
+.aud { margin-top: 12px; }
+.aud h3, .vstat h3 { margin: 0 0 6px; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+.bars { display: grid; gap: 6px; }
+.bar-row { display: grid; grid-template-columns: minmax(64px, 38%) minmax(0, 1fr) 44px; gap: 8px; align-items: center; font-size: 13px; }
+.bar-row .bk { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-row .bt { height: 12px; display: flex; }
+.bar-row .bt span { display: block; height: 100%; min-width: 2px; background: var(--focus); border-radius: 0 4px 4px 0; }
+.bar-row .bv { text-align: right; font-weight: 650; font-variant-numeric: tabular-nums; }
+.note { font-size: 13px; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
+.setup { margin-bottom: 18px; }
+.setup ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; }
+.vstat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.vstat summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
+.vstat summary::-webkit-details-marker { display: none; }
+.vstat summary .t { flex: 1; min-width: 0; }
+.vstat summary .t b { display: block; font-size: 15px; }
+.vstat summary .t span { font-size: 13px; color: var(--muted); font-weight: 600; }
+.vstat summary .chev { color: var(--muted); transition: transform .15s; }
+.vstat[open] .chev { transform: rotate(180deg); }
+.vstat .body { padding: 2px 14px 16px; display: grid; gap: 14px; }
+.vstat .ptable td, .vstat .ptable th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vstat .ptable .plat { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; display: inline-grid; vertical-align: middle; margin-right: 8px; }
+.audgrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+.audgrid > div > b { display: block; margin-bottom: 2px; }
+.paste { width: 100%; min-height: 110px; margin: 10px 0; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--bg); font: 13px/1.4 ui-monospace, Consolas, monospace; resize: vertical; }
+
 /* ---------- dialogs ---------- */
 dialog { border: 1px solid var(--line); border-radius: 20px; padding: 0; width: min(460px, calc(100vw - 24px)); background: var(--surface); color: var(--ink); box-shadow: 0 20px 60px rgb(0 0 0 / .25); }
 dialog::backdrop { background: rgb(0 0 0 / .45); }
@@ -254,6 +299,7 @@ dialog .actions { display: flex; justify-content: flex-end; gap: 10px; flex-wrap
   <symbol id="i-note" viewBox="0 0 24 24"><path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5H14"/><path d="M14 3c.5 2.6 2.4 4.5 5 5"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
   <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7L20 8.5"/><path d="M20 3.5v5h-5"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 20.5h18"/><rect x="5" y="11" width="3.2" height="7" rx="1"/><rect x="10.4" y="5" width="3.2" height="13" rx="1"/><rect x="15.8" y="8.5" width="3.2" height="9.5" rx="1"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
 </svg>
 
@@ -320,6 +366,7 @@ const VIEWS = [
   { id: 'videos', label: 'Videos', icon: 'video' },
   { id: 'channels', label: 'Channels', icon: 'send' },
   { id: 'tiktok', label: 'TikTok', icon: 'note' },
+  { id: 'insights', label: 'Insights', icon: 'chart' },
 ];
 const STATUS = {
   planned:       { label: 'To make',      c: '--s-planned' },
@@ -481,7 +528,7 @@ async function load(refresh) {
     try { S.data = await loadStatic(); S.offline = false; S.error = null; }
     catch { S.error = S.data ? null : e.message; S.offline = !!S.data; }
   }
-  await loadApprovals();
+  await Promise.all([loadApprovals(), loadInsights()]);
   render();
 }
 const isLive = () => S.data?.mode === 'live';
@@ -874,8 +921,8 @@ When finished, report for each video: the title, and either the date and time Ti
 }
 
 async function copyPost(spec) {
-  if (spec === 'cowork') {
-    try { await navigator.clipboard.writeText(S.coworkPrompt || ''); toast('Cowork prompt copied'); }
+  if (spec === 'cowork' || spec === 'tiktok-stats') {
+    try { await navigator.clipboard.writeText((spec === 'cowork' ? S.coworkPrompt : S.tiktokStatsPrompt) || ''); toast('Cowork prompt copied'); }
     catch { toast('Copy failed. Select the text and copy it by hand.'); }
     return;
   }
@@ -885,6 +932,247 @@ async function copyPost(spec) {
   const text = what === 'tags' ? (t.post.hashtags || []).map(h => '#' + h).join(' ') : postText(t);
   try { await navigator.clipboard.writeText(text); toast(what === 'tags' ? 'Hashtags copied' : 'Caption and hashtags copied'); }
   catch { toast('Copy failed. Select the text and copy it by hand.'); }
+}
+
+// ---------- insights: how each post is doing on every channel ----------
+// YouTube, Facebook and Instagram are read by a cloud job every 3 hours (api/stats-collect).
+// TikTok has no API for this account: Cowork reads TikTok Studio and its reply is pasted here.
+const CH = ['youtube', 'facebook', 'instagram', 'tiktok'];
+const CH_NAME = { youtube: 'YouTube', facebook: 'Facebook', instagram: 'Instagram', tiktok: 'TikTok' };
+const compactNf = new Intl.NumberFormat(undefined, { notation: 'compact', maximumFractionDigits: 1 });
+const fmtN = v => v == null ? '–' : v >= 10000 ? compactNf.format(v) : nf.format(Math.round(v * 10) / 10);
+const fmtSec = s => s == null ? '–' : s < 60 ? `${s < 10 ? s.toFixed(1) : Math.round(s)} s` : `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+const fmtPct = v => v == null ? '–' : v > 0 && v < 1 ? '<1%' : `${Math.round(v)}%`;
+let regionNames = null;
+try { regionNames = new Intl.DisplayNames(undefined, { type: 'region' }); } catch { /* older browsers show codes */ }
+const placeName = k => /^[A-Z]{2}$/.test(k) && regionNames ? (regionNames.of(k) || k) : k;
+const whenText = iso => iso ? new Date(iso).toLocaleString(undefined, { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '';
+
+async function loadInsights(refresh) {
+  try {
+    const r = await fetch('/api/stats', refresh
+      ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'refresh' }) }
+      : { cache: 'no-store' });
+    if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Insights are not available here');
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
+    S.ins = { ok: true, stats: j.stats, tiktok: j.tiktok };
+  } catch (e) {
+    S.ins = { ...(S.ins || {}), ok: !!S.ins?.stats, error: e.message };
+  }
+}
+async function refreshStats() {
+  if (refreshStats.busy) return;
+  refreshStats.busy = true;
+  toast('Getting the latest numbers… (up to a minute)');
+  await loadInsights(true);
+  refreshStats.busy = false;
+  render();
+  toast(S.ins?.error ? "Couldn't update the numbers" : 'Numbers updated');
+}
+async function saveTikTokStats() {
+  const raw = $('#tkPaste')?.value || '';
+  const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
+  const text = fenced ? fenced[1] : raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
+  let data;
+  try { data = JSON.parse(text); } catch { return toast("That isn't Cowork's JSON reply. Paste its whole answer."); }
+  try {
+    const r = await fetch('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'tiktok', data }) });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.error);
+    S.ins = { ok: true, stats: j.stats, tiktok: j.tiktok };
+    $('#tkPaste').value = '';
+    render();
+    toast('TikTok numbers saved');
+  } catch (e) { toast(`Couldn't save: ${e.message || 'check your connection'}`); }
+}
+
+// What to do when a channel can't share everything yet.
+const NEED = {
+  'analytics-api': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> In Google Cloud, open <a href="https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com?project=160467648607" target="_blank" rel="noopener">YouTube Analytics API</a> and click <b>Enable</b>. Then ask Claude Code to sign in to YouTube again and allow the new permission.` },
+  'analytics-scope': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> Ask Claude Code to sign in to YouTube again (on the PC: <code>npm run youtube:auth</code>) and allow “View YouTube Analytics reports”.` },
+  'youtube-signin': { ch: 'youtube', html: `<b>YouTube:</b> the sign-in is missing in the cloud. Ask Claude Code to add it.` },
+  'meta-insights': { ch: 'meta', html: `<b>Facebook and Instagram: views, reach, shares, saves and audience.</b> In Meta's Graph API Explorer, make a new User token with <b>read_insights</b> and <b>instagram_manage_insights</b> ticked, plus the permissions used before. On the PC run <code>npm run meta:auth</code> and paste it, then ask Claude Code to update the cloud.` },
+  'meta-signin': { ch: 'meta', html: `<b>Facebook and Instagram:</b> the sign-in is missing in the cloud. Ask Claude Code to add it.` },
+};
+const AUD_NOTE = {
+  youtube: 'Ages and countries show once YouTube Analytics is switched on and enough people have watched. YouTube hides them for very small audiences.',
+  facebook: "Facebook's API doesn't give the age or country of Reels viewers. See them in Meta Business Suite > Insights > Audience.",
+  instagram: 'Instagram shows who is watching once the account has at least 100 followers or engaged viewers.',
+  tiktok: 'Paste TikTok numbers below to see who watches on TikTok.',
+};
+
+function bars(list, nameOf = x => x) {
+  if (!list?.length) return '';
+  const max = Math.max(...list.map(x => x.v), 1);
+  return `<div class="bars">${list.map(x => `<div class="bar-row" title="${esc(nameOf(x.k))}: ${esc(fmtPct(x.v))}">
+    <span class="bk">${esc(nameOf(x.k))}</span><span class="bt"><span style="width:${(x.v / max) * 100}%"></span></span><span class="bv">${esc(fmtPct(x.v))}</span></div>`).join('')}</div>`;
+}
+function audienceBlock(a) {
+  if (!a) return '';
+  return [['Age', a.age], ['Gender', a.gender], ['Top countries', a.country, placeName]]
+    .filter(p => p[1]?.length).map(([h, list, nameOf]) => `<div class="aud"><h3>${h}</h3>${bars(list, nameOf)}</div>`).join('');
+}
+
+// Every posted video with its numbers per channel and its totals.
+function insightRows() {
+  const st = S.ins?.stats || {}, tk = S.ins?.tiktok || {};
+  const topics = Object.fromEntries((S.data?.topics || []).map(t => [String(t.id), t]));
+  const days = new Set([...Object.keys(st.videos || {}), ...Object.keys(tk.videos || {})]);
+  return [...days].map(day => {
+    const per = { ...(st.videos?.[day] || {}) };
+    if (tk.videos?.[day]) per.tiktok = tk.videos[day];
+    const sum = k => { const v = CH.map(c => per[c]?.[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+    return { day, t: topics[day], per, views: sum('views'), likes: sum('likes'), comments: sum('comments'), shares: sum('shares'), saves: sum('saves') };
+  }).sort((a, b) => (b.t?.postDate || '').localeCompare(a.t?.postDate || '') || b.day - a.day);
+}
+function channelInfo() {
+  const st = S.ins?.stats || {}, tk = S.ins?.tiktok;
+  return { ...(st.channels || {}), tiktok: tk ? { ...tk.channel, updated: tk.updated } : {} };
+}
+// Change since the previous daily snapshot, for the headline tiles.
+function sinceYesterday() {
+  const h = S.ins?.stats?.history || {};
+  const dates = Object.keys(h).sort();
+  if (dates.length < 2) return null;
+  const [prev, last] = [h[dates.at(-2)], h[dates.at(-1)]];
+  const views = s => Object.values(s.views || {}).reduce((a, v) => a + Object.values(v).reduce((x, y) => x + y, 0), 0);
+  const fol = s => Object.values(s.followers || {}).reduce((a, b) => a + b, 0);
+  return { since: dates.at(-2), views: views(last) - views(prev), followers: fol(last) - fol(prev) };
+}
+
+// The Cowork prompt that reads TikTok Studio's analytics and answers in a fixed JSON shape.
+function tiktokStatsPrompt(posted, handle) {
+  const list = posted.map(t => `- ID ${t.id}: "${t.title}", posted ${fmtDate(t.postDate, { month: 'short', day: 'numeric' })}. Its description starts: "${(t.post?.caption || '').split('\n')[0]}"`).join('\n');
+  return `Read the TikTok analytics for ${handle || 'my account'} in TikTok Studio (tiktok.com/tiktokstudio) in this browser, and reply with one JSON block. Only read: do not change, post, delete or reply to anything.
+
+1. Analytics > Followers (or Overview): the total number of followers.
+2. Analytics > Viewers (if there is no Viewers tab, use Followers): gender %, age %, and top locations %.
+3. For each video below, open TikTok Studio > Posts, find it by its title or description, and open its analytics (View analytics / Details). Record: views, likes, comments, shares, saves (favorites), average watch time in seconds, "watched full video" %, new followers, and from its Viewers or Audience section: gender %, age % and top locations %. Copy the post's link too (https://www.tiktok.com/@.../video/...).
+   If a video can't be found or has no analytics yet, leave it out.
+
+Videos (use each ID exactly as given):
+${list}
+
+Reply with only this JSON, filled in. Numbers only (no commas, no "K"; write 1200, not 1.2K), percentages as plain numbers (write 42 for 42%). Leave out anything TikTok doesn't show.
+\`\`\`json
+{
+  "account": {
+    "followers": 0,
+    "audience": {
+      "gender": { "Female": 0, "Male": 0, "Other": 0 },
+      "age": { "18-24": 0, "25-34": 0, "35-44": 0, "45-54": 0, "55+": 0 },
+      "countries": { "United States": 0 }
+    }
+  },
+  "videos": [
+    { "id": 1, "url": "", "views": 0, "likes": 0, "comments": 0, "shares": 0, "saves": 0,
+      "avgWatchSeconds": 0, "watchedFullPercent": 0, "newFollowers": 0,
+      "audience": { "gender": {}, "age": {}, "countries": {} } }
+  ]
+}
+\`\`\``;
+}
+
+function viewInsights() {
+  const st = S.ins?.stats, tk = S.ins?.tiktok;
+  const plats = S.data?.schedule?.platforms || {};
+  const rows = insightRows();
+  const info = channelInfo();
+  const now = Date.now(), sch = S.data?.schedule || {};
+  const posted = scheduled().filter(t => {
+    try { return t.postDate && zonedInstant(t.postDate, sch.postTime, sch.timezone).getTime() <= now; } catch { return false; }
+  });
+  S.tiktokStatsPrompt = posted.length ? tiktokStatsPrompt(posted, plats.tiktok?.handle) : '';
+
+  const head = `
+  <h1>Insights</h1>
+  <p class="sub">How every post is doing on each channel. YouTube, Facebook and Instagram update by themselves every 3 hours${st?.updated ? ` (last: ${esc(whenText(st.updated))})` : ''}; TikTok updates when you paste its numbers below.</p>
+  <div class="toolbar"><button class="btn sm" data-action="stats-refresh">${icon('refresh')}Update now</button></div>`;
+  if (!S.ins?.ok && S.ins?.error) return `${head}<div class="banner err">Couldn't load the numbers (${esc(S.ins.error)}).</div>`;
+  if (!S.ins) return `${head}<div class="empty">Loading…</div>`;
+
+  // Setup still needed, one line per missing permission.
+  const needs = [...new Set(Object.values(info).map(c => c?.need).filter(n => NEED[n]))];
+  const setup = needs.length ? `<section class="card setup"><h2>Unlock more numbers</h2>
+    <p class="small muted" style="margin:0">Likes, comments and followers already work. These steps add the rest:</p>
+    <ol>${needs.map(n => `<li>${NEED[n].html}</li>`).join('')}</ol></section>` : '';
+  const errors = Object.entries(info).filter(([, c]) => c?.error).map(([k, c]) => `<div class="banner err">${esc(CH_NAME[k])}: ${esc(c.error)}. Showing the last numbers that worked.</div>`).join('');
+
+  // Headline tiles: totals across every channel, split per channel underneath.
+  const per = (key, from) => Object.fromEntries(CH.map(c => {
+    const v = from === 'ch' ? info[c]?.[key] : rows.map(r => r.per[c]?.[key]).filter(x => x != null);
+    return [c, from === 'ch' ? v ?? null : v.length ? v.reduce((a, b) => a + b, 0) : null];
+  }));
+  const total = o => { const v = Object.values(o).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
+  const by = o => CH.map(c => `${CH_NAME[c]} ${fmtN(o[c])}`).join(' · ');
+  const d = sinceYesterday();
+  const delta = n => d && n ? `<span class="delta ${n > 0 ? 'up' : ''}">${n > 0 ? '+' : ''}${fmtN(n)} since ${esc(fmtDate(d.since, { month: 'short', day: 'numeric' }))}</span>` : '';
+  const tiles = [['Views', per('views'), d?.views, true], ['Likes', per('likes')], ['Comments', per('comments')], ['Shares', per('shares')], ['Followers', per('followers', 'ch'), d?.followers]]
+    .map(([label, o, change, hero]) => `<div class="stat ${hero ? 'hero' : ''}"><span class="lbl">${label}</span><b>${fmtN(total(o))}</b>${delta(change)}<span class="by">${by(o)}</span></div>`).join('');
+
+  // One card per channel: followers, views per channel, who watches.
+  const views = per('views');
+  const channelCard = c => {
+    const x = info[c] || {}, p = plats[c] || {};
+    const aud = audienceBlock(x.audience);
+    const note = !aud ? `<p class="note">${esc(x.need ? 'Shows after the setup step above.' : x.audienceNote || AUD_NOTE[c])}</p>`
+      : x.audienceBasis ? `<p class="small muted" style="margin:8px 0 0">Based on ${esc(x.audienceBasis)}.</p>` : '';
+    return `<section class="card">
+      <div class="ch-head"><span class="plat p-${c}">${PLAT_INITIAL[c]}</span>
+        <div class="grow"><b>${CH_NAME[c]}</b><div class="small muted">${esc(p.handle || '')}</div></div>
+        <div class="fol"><b>${fmtN(x.followers)}</b><span class="small muted">${c === 'youtube' ? 'subscribers' : 'followers'}</span></div></div>
+      <dl class="kv" style="margin-top:0"><dt>Views on our posts</dt><dd>${fmtN(views[c])}</dd>
+        ${c === 'tiktok' ? `<dt>Last pasted</dt><dd>${tk?.updated ? esc(whenText(tk.updated)) : 'Never'}</dd>` : ''}</dl>
+      ${aud}${note}
+      ${x.sources?.length ? `<div class="aud"><h3>Where viewers found it</h3>${bars(x.sources)}</div>` : ''}
+    </section>`;
+  };
+
+  // Each video: totals in the summary, every channel's numbers inside.
+  const COLS = [['views', 'Views', fmtN], ['likes', 'Likes', fmtN], ['comments', 'Comments', fmtN], ['shares', 'Shares', fmtN], ['saves', 'Saves', fmtN],
+    ['reach', 'Reach', fmtN], ['avgViewSec', 'Avg watch', fmtSec], ['avgViewPct', 'Avg % watched', fmtPct], ['fullWatchPct', 'Watched to end', fmtPct], ['followsGained', 'New followers', fmtN]];
+  const best = rows.reduce((b, r) => (r.views ?? -1) > (b?.views ?? -1) ? r : b, null);
+  const videoCard = (r, i) => {
+    const chans = CH.filter(c => r.per[c]);
+    const cols = COLS.filter(([k]) => chans.some(c => r.per[c][k] != null));
+    const auds = chans.filter(c => r.per[c].audience);
+    return `<details class="vstat" id="vs-${r.day}" ${i === 0 ? 'open' : ''}>
+      <summary>${r.t?.postDate ? dateBlock(r.t.postDate) : `<span class="num">#${r.day}</span>`}
+        <span class="t"><b>${esc(r.t?.title || 'Video ' + r.day)}</b>
+          <span>${fmtN(r.views)} views · ${fmtN(r.likes)} likes · ${fmtN(r.comments)} comments${rows.length > 1 && r === best && r.views ? ' · <span class="chip" style="--c:var(--s-posted)">Most viewed</span>' : ''}</span></span>
+        ${icon('chev', 'class="i chev"')}</summary>
+      <div class="body">
+        <table class="ptable"><thead><tr><th>Channel</th>${cols.map(([, h]) => `<th>${h}</th>`).join('')}</tr></thead>
+          <tbody>${chans.map(c => `<tr><td class="title"><span class="plat p-${c}">${PLAT_INITIAL[c]}</span>${r.per[c].url ? `<a href="${esc(r.per[c].url)}" target="_blank" rel="noopener">${CH_NAME[c]} ↗</a>` : CH_NAME[c]}</td>
+            ${cols.map(([k, h, f]) => `<td data-label="${h}">${esc(f(r.per[c][k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>
+        ${auds.length ? `<div><h3>Who watched this video</h3><div class="audgrid">${auds.map(c => `<div><b>${CH_NAME[c]}</b>${audienceBlock(r.per[c].audience)}</div>`).join('')}</div></div>` : ''}
+        ${CH.filter(c => !r.per[c]).length ? `<p class="small muted" style="margin:0">No numbers yet from ${CH.filter(c => !r.per[c]).map(c => CH_NAME[c]).join(', ')}.</p>` : ''}
+      </div></details>`;
+  };
+
+  const tiktokCard = `<section class="card cowork" id="tiktok-numbers">
+    <h2>TikTok numbers</h2>
+    ${posted.length ? `<p class="small muted">TikTok has no API for this account, so Cowork reads TikTok Studio for you. ${tk?.updated ? `Last pasted ${esc(whenText(tk.updated))}.` : 'Nothing pasted yet.'}</p>
+    <ol class="steps" style="margin-bottom:10px">
+      <li>Click <b>Copy Cowork prompt</b> and send it in Cowork. No files needed.</li>
+      <li>Copy Cowork's whole reply, paste it in the box below, and click <b>Save TikTok numbers</b>.</li>
+    </ol>
+    <pre class="tk-cap">${esc(S.tiktokStatsPrompt)}</pre>
+    <div class="tk-actions"><button type="button" class="btn" data-copy="tiktok-stats">Copy Cowork prompt</button></div>
+    <label class="sr" for="tkPaste">Cowork's reply</label>
+    <textarea id="tkPaste" class="paste" placeholder="Paste Cowork's reply here"></textarea>
+    <div class="tk-actions"><button type="button" class="btn primary" data-action="tiktok-save">Save TikTok numbers</button></div>`
+      : `<p class="small muted">Once a video has posted, a Cowork prompt shows up here to read its TikTok numbers.</p>`}
+  </section>`;
+
+  return `${head}${errors}${setup}
+  ${rows.length ? `<div class="kpis">${tiles}</div>` : `<div class="empty" style="margin-bottom:16px">Numbers show up here after the first video posts.</div>`}
+  <h2>Channels</h2>
+  <div class="ins four">${CH.map(channelCard).join('')}</div>
+  ${rows.length ? `<h2>Each video</h2><p class="small muted" style="margin:-6px 0 12px">Newest first. Open a video to see every channel's numbers. YouTube's watch time and audience run 1 to 2 days behind.</p>
+  <div class="plan" style="margin-bottom:22px">${rows.map(videoCard).join('')}</div>` : ''}
+  ${tiktokCard}`;
 }
 
 // ---------- render & routing ----------
@@ -912,10 +1200,13 @@ function render() {
     return;
   }
   const banner = S.offline ? `<div class="banner">You're offline. Showing the last saved data.</div>` : '';
-  const html = { overview: viewOverview, plan: () => viewPlan(arg), videos: viewVideos, channels: viewChannels, tiktok: viewTikTok }[view]();
-  const openIds = [...main.querySelectorAll('details[open]')].map(d => d.id); // keep expanded topics open on refresh
+  const html = { overview: viewOverview, plan: () => viewPlan(arg), videos: viewVideos, channels: viewChannels, tiktok: viewTikTok, insights: viewInsights }[view]();
+  // Keep what the reader opened or closed, and any text being pasted, across the automatic refresh.
+  const openState = [...main.querySelectorAll('details[id]')].map(d => [d.id, d.open]);
+  const pasted = $('#tkPaste')?.value;
   main.innerHTML = `${banner}<div class="view">${html}</div>`;
-  openIds.forEach(id => document.getElementById(id)?.setAttribute('open', ''));
+  openState.forEach(([id, open]) => { const d = document.getElementById(id); if (d) d.open = open; });
+  if (pasted && $('#tkPaste')) $('#tkPaste').value = pasted;
   if (view === 'plan' && arg) document.getElementById('topic-' + arg)?.scrollIntoView({ block: 'center' });
 }
 
@@ -930,6 +1221,8 @@ document.addEventListener('click', e => {
   if (d.copy) return copyPost(d.copy);
   if (d.appr) return decide([d.day], d.appr);
   if (d.apprAll) return decide(d.apprAll.split(','), 'approved');
+  if (d.action === 'stats-refresh') return refreshStats();
+  if (d.action === 'tiktok-save') return saveTikTokStats();
   if (d.action === 'refresh') refreshAll();
   else if (d.action === 'settings') openSettings();
   else if (d.action === 'install' && S.installEvt) { S.installEvt.prompt(); S.installEvt = null; }

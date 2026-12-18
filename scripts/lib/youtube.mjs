@@ -12,6 +12,7 @@ export const TOKEN_FILE = path.join(SECRETS, 'youtube-token.json');
 export const SCOPES = [
   'https://www.googleapis.com/auth/youtube.upload',
   'https://www.googleapis.com/auth/youtube.readonly',
+  'https://www.googleapis.com/auth/yt-analytics.readonly', // views, watch time and audience for the Insights tab
 ];
 
 async function readJson(file) {
