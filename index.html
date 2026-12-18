@@ -1001,13 +1001,14 @@ const MBS = { audience: `https://business.facebook.com/latest/insights/audience?
 const NEED = {
   'analytics-api': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> Turn on the <a href="${YT_ANALYTICS_URL}" target="_blank" rel="noopener">YouTube Analytics API</a> in Google Cloud (the Cowork prompt below does it). Then ask Claude Code to sign in to YouTube again, and click <b>Allow</b>.` },
   'analytics-scope': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> Ask Claude Code to sign in to YouTube again, and click <b>Allow</b> for “View YouTube Analytics reports”.` },
-  'youtube-signin': { ch: 'youtube', html: `<b>YouTube:</b> the sign-in isn't in the cloud yet. Ask Claude Code to add it (you'll be asked to approve).` },
+  'youtube-signin': { ch: 'youtube', html: `<b>YouTube:</b> the sign-in isn't in the cloud yet. Ask Claude Code to add it (you'll be asked to approve). For watch time, ages and countries, also turn on the <a href="${YT_ANALYTICS_URL}" target="_blank" rel="noopener">YouTube Analytics API</a> (the Cowork prompt below does it), then ask Claude Code to sign in to YouTube again.` },
   'meta-insights': { ch: 'meta', html: `<b>Facebook and Instagram: views, reach, shares, saves and audience.</b> The Cowork prompt below makes a new Meta token with <b>read_insights</b> and <b>instagram_manage_insights</b>. Then, within an hour, run <code>npm run meta:auth</code> in a terminal on the PC, paste the App Secret and that token, and tell Claude Code to update the cloud.` },
   'meta-signin': { ch: 'meta', html: `<b>Facebook and Instagram:</b> the sign-in is missing in the cloud. Ask Claude Code to add it.` },
 };
 // A Cowork prompt that does the browser steps of the setup above. Tokens and secrets stay on the page.
 function setupPrompt(needs) {
-  const yt = needs.includes('analytics-api'), meta = needs.includes('meta-insights');
+  // Before the cloud has the YouTube sign-in it can't tell whether YouTube Analytics is on, so include that step too.
+  const yt = needs.includes('analytics-api') || needs.includes('youtube-signin'), meta = needs.includes('meta-insights');
   if (!yt && !meta) return '';
   const parts = [];
   if (yt) parts.push(`PART ${parts.length + 1}: Google Cloud, turn on the YouTube Analytics API
