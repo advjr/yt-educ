@@ -259,7 +259,9 @@ table.ptable { width: 100%; border-collapse: collapse; background: var(--surface
 .note { font-size: 13px; color: var(--muted); background: var(--surface-2); border-radius: 10px; padding: 10px 12px; margin: 8px 0 0; }
 .setup { margin-bottom: 18px; }
 .setup ol { margin: 6px 0 0; padding-left: 20px; display: grid; gap: 8px; font-size: 14px; }
-.vstat { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.vlist { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr); margin-bottom: 22px; }
+.tscroll { overflow-x: auto; min-width: 0; }
+.vstat { min-width: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .vstat summary { list-style: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; }
 .vstat summary::-webkit-details-marker { display: none; }
 .vstat summary .t { flex: 1; min-width: 0; }
@@ -268,7 +270,8 @@ table.ptable { width: 100%; border-collapse: collapse; background: var(--surface
 .vstat summary .chev { color: var(--muted); transition: transform .15s; }
 .vstat[open] .chev { transform: rotate(180deg); }
 .vstat .body { padding: 2px 14px 16px; display: grid; gap: 14px; }
-.vstat .ptable td, .vstat .ptable th { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.vstat .ptable td, .vstat .ptable th { font-variant-numeric: tabular-nums; }
+@media (min-width: 720px) { .vstat .ptable td, .vstat .ptable th { white-space: nowrap; } }
 .vstat .ptable .plat { width: 26px; height: 26px; border-radius: 8px; font-size: 12px; display: inline-grid; vertical-align: middle; margin-right: 8px; }
 .audgrid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
 .audgrid > div > b { display: block; margin-bottom: 2px; }
@@ -1143,9 +1146,9 @@ function viewInsights() {
           <span>${fmtN(r.views)} views · ${fmtN(r.likes)} likes · ${fmtN(r.comments)} comments${rows.length > 1 && r === best && r.views ? ' · <span class="chip" style="--c:var(--s-posted)">Most viewed</span>' : ''}</span></span>
         ${icon('chev', 'class="i chev"')}</summary>
       <div class="body">
-        <table class="ptable"><thead><tr><th>Channel</th>${cols.map(([, h]) => `<th>${h}</th>`).join('')}</tr></thead>
+        <div class="tscroll"><table class="ptable"><thead><tr><th>Channel</th>${cols.map(([, h]) => `<th>${h}</th>`).join('')}</tr></thead>
           <tbody>${chans.map(c => `<tr><td class="title"><span class="plat p-${c}">${PLAT_INITIAL[c]}</span>${r.per[c].url ? `<a href="${esc(r.per[c].url)}" target="_blank" rel="noopener">${CH_NAME[c]} ↗</a>` : CH_NAME[c]}</td>
-            ${cols.map(([k, h, f]) => `<td data-label="${h}">${esc(f(r.per[c][k]))}</td>`).join('')}</tr>`).join('')}</tbody></table>
+            ${cols.map(([k, h, f]) => `<td data-label="${h}">${esc(f(r.per[c][k]))}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
         ${auds.length ? `<div><h3>Who watched this video</h3><div class="audgrid">${auds.map(c => `<div><b>${CH_NAME[c]}</b>${audienceBlock(r.per[c].audience)}</div>`).join('')}</div></div>` : ''}
         ${CH.filter(c => !r.per[c]).length ? `<p class="small muted" style="margin:0">No numbers yet from ${CH.filter(c => !r.per[c]).map(c => CH_NAME[c]).join(', ')}.</p>` : ''}
       </div></details>`;
@@ -1171,7 +1174,7 @@ function viewInsights() {
   <h2>Channels</h2>
   <div class="ins four">${CH.map(channelCard).join('')}</div>
   ${rows.length ? `<h2>Each video</h2><p class="small muted" style="margin:-6px 0 12px">Newest first. Open a video to see every channel's numbers. YouTube's watch time and audience run 1 to 2 days behind.</p>
-  <div class="plan" style="margin-bottom:22px">${rows.map(videoCard).join('')}</div>` : ''}
+  <div class="vlist">${rows.map(videoCard).join('')}</div>` : ''}
   ${tiktokCard}`;
 }
 
