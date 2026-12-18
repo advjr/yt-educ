@@ -924,8 +924,9 @@ When finished, report for each video: the title, and either the date and time Ti
 }
 
 async function copyPost(spec) {
-  if (spec === 'cowork' || spec === 'tiktok-stats') {
-    try { await navigator.clipboard.writeText((spec === 'cowork' ? S.coworkPrompt : S.tiktokStatsPrompt) || ''); toast('Cowork prompt copied'); }
+  const prompts = { cowork: S.coworkPrompt, 'tiktok-stats': S.tiktokStatsPrompt, 'meta-stats': S.metaSuitePrompt, setup: S.setupPrompt };
+  if (spec in prompts) {
+    try { await navigator.clipboard.writeText(prompts[spec] || ''); toast('Cowork prompt copied'); }
     catch { toast('Copy failed. Select the text and copy it by hand.'); }
     return;
   }
@@ -959,7 +960,7 @@ async function loadInsights(refresh) {
     if (!(r.headers.get('content-type') || '').includes('json')) throw new Error('Insights are not available here');
     const j = await r.json();
     if (!r.ok) throw new Error(j.error || `HTTP ${r.status}`);
-    S.ins = { ok: true, stats: j.stats, tiktok: j.tiktok };
+    S.ins = { ok: true, stats: j.stats, tiktok: j.tiktok, suite: j.suite };
   } catch (e) {
     S.ins = { ...(S.ins || {}), ok: !!S.ins?.stats, error: e.message };
   }
@@ -973,34 +974,61 @@ async function refreshStats() {
   render();
   toast(S.ins?.error ? "Couldn't update the numbers" : 'Numbers updated');
 }
-async function saveTikTokStats() {
-  const raw = $('#tkPaste')?.value || '';
+// Cowork's reply (TikTok Studio or Meta Business Suite numbers), pasted into a box and saved in the cloud.
+const PASTE = { tiktok: { box: '#tkPaste', done: 'TikTok numbers saved' }, meta: { box: '#metaPaste', done: 'Facebook and Instagram numbers saved' } };
+async function savePasted(kind) {
+  const box = $(PASTE[kind].box), raw = box?.value || '';
   const fenced = raw.match(/```(?:json)?\s*([\s\S]*?)```/);
   const text = fenced ? fenced[1] : raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
   let data;
   try { data = JSON.parse(text); } catch { return toast("That isn't Cowork's JSON reply. Paste its whole answer."); }
   try {
-    const r = await fetch('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'tiktok', data }) });
+    const r = await fetch('/api/stats', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: kind, data }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.error);
-    S.ins = { ok: true, stats: j.stats, tiktok: j.tiktok };
-    $('#tkPaste').value = '';
+    S.ins = { ok: true, stats: j.stats, tiktok: j.tiktok, suite: j.suite };
+    box.value = '';
     render();
-    toast('TikTok numbers saved');
+    toast(PASTE[kind].done);
   } catch (e) { toast(`Couldn't save: ${e.message || 'check your connection'}`); }
 }
 
 // What to do when a channel can't share everything yet.
+const YT_ANALYTICS_URL = 'https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com?project=160467648607';
+const META_APP_ID = '1184276117391222';
+const META_PAGE_ID = '1419251897947623';
+const MBS = { audience: `https://business.facebook.com/latest/insights/audience?asset_id=${META_PAGE_ID}`, content: `https://business.facebook.com/latest/insights/content?asset_id=${META_PAGE_ID}` };
 const NEED = {
-  'analytics-api': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> In Google Cloud, open <a href="https://console.cloud.google.com/apis/library/youtubeanalytics.googleapis.com?project=160467648607" target="_blank" rel="noopener">YouTube Analytics API</a> and click <b>Enable</b>. Then ask Claude Code to sign in to YouTube again and allow the new permission.` },
-  'analytics-scope': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> Ask Claude Code to sign in to YouTube again (on the PC: <code>npm run youtube:auth</code>) and allow “View YouTube Analytics reports”.` },
-  'youtube-signin': { ch: 'youtube', html: `<b>YouTube:</b> the sign-in is missing in the cloud. Ask Claude Code to add it.` },
-  'meta-insights': { ch: 'meta', html: `<b>Facebook and Instagram: views, reach, shares, saves and audience.</b> In Meta's Graph API Explorer, make a new User token with <b>read_insights</b> and <b>instagram_manage_insights</b> ticked, plus the permissions used before. On the PC run <code>npm run meta:auth</code> and paste it, then ask Claude Code to update the cloud.` },
+  'analytics-api': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> Turn on the <a href="${YT_ANALYTICS_URL}" target="_blank" rel="noopener">YouTube Analytics API</a> in Google Cloud (the Cowork prompt below does it). Then ask Claude Code to sign in to YouTube again, and click <b>Allow</b>.` },
+  'analytics-scope': { ch: 'youtube', html: `<b>YouTube: watch time, ages and countries.</b> Ask Claude Code to sign in to YouTube again, and click <b>Allow</b> for “View YouTube Analytics reports”.` },
+  'youtube-signin': { ch: 'youtube', html: `<b>YouTube:</b> the sign-in isn't in the cloud yet. Ask Claude Code to add it (you'll be asked to approve).` },
+  'meta-insights': { ch: 'meta', html: `<b>Facebook and Instagram: views, reach, shares, saves and audience.</b> The Cowork prompt below makes a new Meta token with <b>read_insights</b> and <b>instagram_manage_insights</b>. Then, within an hour, run <code>npm run meta:auth</code> in a terminal on the PC, paste the App Secret and that token, and tell Claude Code to update the cloud.` },
   'meta-signin': { ch: 'meta', html: `<b>Facebook and Instagram:</b> the sign-in is missing in the cloud. Ask Claude Code to add it.` },
 };
+// A Cowork prompt that does the browser steps of the setup above. Tokens and secrets stay on the page.
+function setupPrompt(needs) {
+  const yt = needs.includes('analytics-api'), meta = needs.includes('meta-insights');
+  if (!yt && !meta) return '';
+  const parts = [];
+  if (yt) parts.push(`PART ${parts.length + 1}: Google Cloud, turn on the YouTube Analytics API
+1. Open ${YT_ANALYTICS_URL} (use the Google account that owns the YouTube upload app for this channel).
+2. If it says "API enabled" or shows a "Manage" button, it is already on: note that. Otherwise click "Enable" and wait until it finishes.
+3. Don't change anything else in Google Cloud.`);
+  if (meta) parts.push(`PART ${parts.length + 1}: Meta, make a token that can read insights
+1. Open https://developers.facebook.com/tools/explorer/
+2. On the right, set "Meta App" to the app with ID ${META_APP_ID}. Under "User or Page", choose "User Token".
+3. Under "Permissions", make sure all of these are listed, adding any that are missing and removing none: pages_show_list, pages_read_engagement, pages_manage_posts, business_management, instagram_basic, instagram_content_publish, read_insights, instagram_manage_insights.
+4. Click "Generate Access Token". In the Facebook window, continue as me, keep the Page "Clippiex" and the Instagram account "@clippiexx" selected, allow the permissions, and finish.
+5. Stop there and leave the token in the "Access Token" box. Do not copy it anywhere, and never paste or repeat it in this chat.`);
+  return `Help me finish connecting my dashboard's insights. Do the ${parts.length > 1 ? 'parts' : 'steps'} below in this browser, one at a time. Never copy, show or repeat any token, secret or password in this chat; leave them on the page.
+
+${parts.join('\n\n')}
+
+When finished, report for each part: done, already done, or what stopped you (describe what you see).${meta ? ' For the Meta part, list the permission names shown next to the token (names only, never the token).' : ''}`;
+}
 const AUD_NOTE = {
   youtube: 'Ages and countries show once YouTube Analytics is switched on and enough people have watched. YouTube hides them for very small audiences.',
-  facebook: "Facebook's API doesn't give the age or country of Reels viewers. See them in Meta Business Suite > Insights > Audience.",
+  facebook: "Facebook's API doesn't give the age or country of Reels viewers. Paste them from Meta Business Suite below.",
   instagram: 'Instagram shows who is watching once the account has at least 100 followers or engaged viewers.',
   tiktok: 'Paste TikTok numbers below to see who watches on TikTok.',
 };
@@ -1018,20 +1046,42 @@ function audienceBlock(a) {
 }
 
 // Every posted video with its numbers per channel and its totals.
+// Meta Business Suite numbers (pasted) fill the gaps the Facebook/Instagram API leaves. Where the API has
+// its insights permission, its numbers win; without it, Business Suite's views and reach are the better ones.
+function withSuite(c, api, suiteRow) {
+  if (!suiteRow) return api;
+  const apiWins = S.ins?.stats?.channels?.[c]?.need !== 'meta-insights';
+  const out = { ...(api || {}) };
+  for (const [k, v] of Object.entries(suiteRow)) if (v != null && (out[k] == null || !apiWins)) out[k] = v;
+  return out;
+}
 function insightRows() {
-  const st = S.ins?.stats || {}, tk = S.ins?.tiktok || {};
+  const st = S.ins?.stats || {}, tk = S.ins?.tiktok || {}, su = S.ins?.suite || {};
   const topics = Object.fromEntries((S.data?.topics || []).map(t => [String(t.id), t]));
-  const days = new Set([...Object.keys(st.videos || {}), ...Object.keys(tk.videos || {})]);
+  const days = new Set([...Object.keys(st.videos || {}), ...Object.keys(tk.videos || {}),
+    ...Object.keys(su.facebook?.videos || {}), ...Object.keys(su.instagram?.videos || {})]);
   return [...days].map(day => {
     const per = { ...(st.videos?.[day] || {}) };
+    for (const c of ['facebook', 'instagram']) {
+      const merged = withSuite(c, per[c], su[c]?.videos?.[day]);
+      if (merged) { delete merged.viewsFromSuite; per[c] = merged; }
+    }
     if (tk.videos?.[day]) per.tiktok = tk.videos[day];
     const sum = k => { const v = CH.map(c => per[c]?.[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
     return { day, t: topics[day], per, views: sum('views'), likes: sum('likes'), comments: sum('comments'), shares: sum('shares'), saves: sum('saves') };
   }).sort((a, b) => (b.t?.postDate || '').localeCompare(a.t?.postDate || '') || b.day - a.day);
 }
 function channelInfo() {
-  const st = S.ins?.stats || {}, tk = S.ins?.tiktok;
-  return { ...(st.channels || {}), tiktok: tk ? { ...tk.channel, updated: tk.updated } : {} };
+  const st = S.ins?.stats || {}, tk = S.ins?.tiktok, su = S.ins?.suite;
+  const out = { ...(st.channels || {}), tiktok: tk ? { ...tk.channel, updated: tk.updated } : {} };
+  for (const c of ['facebook', 'instagram']) {
+    const s = su?.[c]?.channel;
+    if (!s) continue;
+    const x = out[c] = { ...(out[c] || {}) };
+    if (x.followers == null && s.followers != null) x.followers = s.followers;
+    if (!x.audience && s.audience) { x.audience = s.audience; x.audienceBasis = `Meta Business Suite, pasted ${whenText(su.updated)}`; }
+  }
+  return out;
 }
 // Change since the previous daily snapshot, for the headline tiles.
 function sinceYesterday() {
@@ -1077,8 +1127,41 @@ Reply with only this JSON, filled in. Numbers only (no commas, no "K"; write 120
 \`\`\``;
 }
 
+// The Cowork prompt that reads Meta Business Suite for both Facebook and Instagram, in a fixed JSON shape.
+function metaSuitePrompt(posted, plats) {
+  const list = posted.map(t => `- ID ${t.id}: "${t.title}", posted ${fmtDate(t.postDate, { month: 'short', day: 'numeric' })}. Its caption starts: "${(t.post?.caption || '').split('\n')[0]}"`).join('\n');
+  return `Read the insights for the Facebook Page "${plats.facebook?.handle || 'Clippiex'}" and the Instagram account ${plats.instagram?.handle || '@clippiexx'} in Meta Business Suite (business.facebook.com) in this browser, and reply with one JSON block. Only read: do not change, post, boost, delete or reply to anything.
+
+1. Open ${MBS.audience}. Do this for Facebook, then switch to Instagram at the top and do it again: record followers, age %, gender % and top countries % (use the "Audience" or "Current audience" view; if it shows only one of them, record what it shows). If age and gender are shown together (for example "Women 25-34"), add them up into age groups and into genders.
+2. Open ${MBS.content} (Content). For each reel below, on Facebook and on Instagram, record: views (plays), reach, reactions or likes, comments, shares, saves, average watch time in seconds, and follows. Open a reel's details if the list doesn't show these.
+   If a reel can't be found or has no numbers yet, leave it out.
+
+Reels (use each ID exactly as given):
+${list}
+
+Reply with only this JSON, filled in. Numbers only (no commas, no "K"; write 1200, not 1.2K), percentages as plain numbers (write 42 for 42%). Leave out anything Business Suite doesn't show.
+\`\`\`json
+{
+  "facebook": {
+    "followers": 0,
+    "audience": {
+      "gender": { "Women": 0, "Men": 0 },
+      "age": { "18-24": 0, "25-34": 0, "35-44": 0, "45-54": 0, "55-64": 0, "65+": 0 },
+      "countries": { "United States": 0 }
+    },
+    "reels": [ { "id": 1, "views": 0, "reach": 0, "likes": 0, "comments": 0, "shares": 0, "saves": 0, "avgWatchSeconds": 0, "newFollowers": 0 } ]
+  },
+  "instagram": {
+    "followers": 0,
+    "audience": { "gender": {}, "age": {}, "countries": {} },
+    "reels": [ { "id": 1, "views": 0, "reach": 0, "likes": 0, "comments": 0, "shares": 0, "saves": 0, "avgWatchSeconds": 0, "newFollowers": 0 } ]
+  }
+}
+\`\`\``;
+}
+
 function viewInsights() {
-  const st = S.ins?.stats, tk = S.ins?.tiktok;
+  const st = S.ins?.stats, tk = S.ins?.tiktok, su = S.ins?.suite;
   const plats = S.data?.schedule?.platforms || {};
   const rows = insightRows();
   const info = channelInfo();
@@ -1087,19 +1170,27 @@ function viewInsights() {
     try { return t.postDate && zonedInstant(t.postDate, sch.postTime, sch.timezone).getTime() <= now; } catch { return false; }
   });
   S.tiktokStatsPrompt = posted.length ? tiktokStatsPrompt(posted, plats.tiktok?.handle) : '';
+  S.metaSuitePrompt = posted.length ? metaSuitePrompt(posted, plats) : '';
 
   const head = `
   <h1>Insights</h1>
-  <p class="sub">How every post is doing on each channel. YouTube, Facebook and Instagram update by themselves every 3 hours${st?.updated ? ` (last: ${esc(whenText(st.updated))})` : ''}; TikTok updates when you paste its numbers below.</p>
+  <p class="sub">How every post is doing on each channel. YouTube, Facebook and Instagram update by themselves every 3 hours${st?.updated ? ` (last: ${esc(whenText(st.updated))})` : ''}. TikTok and Meta Business Suite numbers update when you paste them in below.</p>
   <div class="toolbar"><button class="btn sm" data-action="stats-refresh">${icon('refresh')}Update now</button></div>`;
   if (!S.ins?.ok && S.ins?.error) return `${head}<div class="banner err">Couldn't load the numbers (${esc(S.ins.error)}).</div>`;
   if (!S.ins) return `${head}<div class="empty">Loading…</div>`;
 
   // Setup still needed, one line per missing permission.
   const needs = [...new Set(Object.values(info).map(c => c?.need).filter(n => NEED[n]))];
-  const setup = needs.length ? `<section class="card setup"><h2>Unlock more numbers</h2>
+  S.setupPrompt = setupPrompt(needs);
+  const setup = needs.length ? `<section class="card setup cowork" id="setup">
+    <h2>Unlock more numbers</h2>
     <p class="small muted" style="margin:0">Likes, comments and followers already work. These steps add the rest:</p>
-    <ol>${needs.map(n => `<li>${NEED[n].html}</li>`).join('')}</ol></section>` : '';
+    <ol>${needs.map(n => `<li>${NEED[n].html}</li>`).join('')}</ol>
+    ${S.setupPrompt ? `<details id="setup-prompt" style="margin-top:12px"><summary class="small" style="cursor:pointer"><b>Cowork prompt for the browser steps</b></summary>
+      <pre class="tk-cap">${esc(S.setupPrompt)}</pre></details>
+    <div class="tk-actions" style="margin-top:10px"><button type="button" class="btn primary" data-copy="setup">Copy Cowork setup prompt</button>
+      ${needs.includes('meta-insights') ? `<a class="btn" href="https://developers.facebook.com/apps/${META_APP_ID}/settings/basic/" target="_blank" rel="noopener">App Secret page</a>` : ''}</div>` : ''}
+  </section>` : '';
   const errors = Object.entries(info).filter(([, c]) => c?.error && !/signin/.test(c.need || '')).map(([k, c]) => `<div class="banner err">${esc(CH_NAME[k])}: ${esc(c.error)}. Showing the last numbers that worked.</div>`).join('');
 
   // Headline tiles: totals across every channel, split per channel underneath.
@@ -1119,7 +1210,8 @@ function viewInsights() {
   const channelCard = c => {
     const x = info[c] || {}, p = plats[c] || {};
     const aud = audienceBlock(x.audience);
-    const note = !aud ? `<p class="note">${esc(x.need ? 'Shows after the setup step above.' : x.audienceNote || AUD_NOTE[c])}</p>`
+    const viaSuite = c === 'facebook' || c === 'instagram' ? ' Or paste it from Meta Business Suite below.' : '';
+    const note = !aud ? `<p class="note">${esc(x.need ? 'Shows after the setup step above.' + viaSuite : x.audienceNote || AUD_NOTE[c])}</p>`
       : x.audienceBasis ? `<p class="small muted" style="margin:8px 0 0">Based on ${esc(x.audienceBasis)}.</p>` : '';
     return `<section class="card">
       <div class="ch-head"><span class="plat p-${c}">${PLAT_INITIAL[c]}</span>
@@ -1129,6 +1221,7 @@ function viewInsights() {
         ${c === 'tiktok' ? `<dt>Last pasted</dt><dd>${tk?.updated ? esc(whenText(tk.updated)) : 'Never'}</dd>` : ''}</dl>
       ${aud}${note}
       ${x.sources?.length ? `<div class="aud"><h3>Where viewers found it</h3>${bars(x.sources)}</div>` : ''}
+      ${c === 'facebook' || c === 'instagram' ? `<div class="tk-actions" style="margin-top:12px"><a class="btn sm" href="${MBS.audience}" target="_blank" rel="noopener">Open in Meta Business Suite ↗</a></div>` : ''}
     </section>`;
   };
 
@@ -1169,13 +1262,30 @@ function viewInsights() {
       : `<p class="small muted">Once a video has posted, a Cowork prompt shows up here to read its TikTok numbers.</p>`}
   </section>`;
 
+  const metaCard = `<section class="card cowork" id="meta-numbers">
+    <h2>Facebook and Instagram numbers from Meta Business Suite</h2>
+    ${posted.length ? `<p class="small muted">Business Suite shows what the API can't (like who watches Facebook Reels), and fills in views and reach until the setup above is done. ${su?.updated ? `Last pasted ${esc(whenText(su.updated))}.` : 'Nothing pasted yet.'}</p>
+    <ol class="steps" style="margin-bottom:10px">
+      <li>Click <b>Copy Cowork prompt</b> and send it in Cowork. No files needed.</li>
+      <li>Copy Cowork's whole reply, paste it in the box below, and click <b>Save Meta numbers</b>.</li>
+    </ol>
+    <pre class="tk-cap">${esc(S.metaSuitePrompt)}</pre>
+    <div class="tk-actions"><button type="button" class="btn" data-copy="meta-stats">Copy Cowork prompt</button>
+      <a class="btn" href="${MBS.audience}" target="_blank" rel="noopener">Open Meta Business Suite ↗</a></div>
+    <label class="sr" for="metaPaste">Cowork's reply</label>
+    <textarea id="metaPaste" class="paste" placeholder="Paste Cowork's reply here"></textarea>
+    <div class="tk-actions"><button type="button" class="btn primary" data-action="meta-save">Save Meta numbers</button></div>`
+      : `<p class="small muted">Once a video has posted, a Cowork prompt shows up here to read Meta Business Suite.</p>`}
+  </section>`;
+
   return `${head}${errors}${setup}
   ${rows.length ? `<div class="kpis">${tiles}</div>` : `<div class="empty" style="margin-bottom:16px">Numbers show up here after the first video posts.</div>`}
   <h2>Channels</h2>
   <div class="ins four">${CH.map(channelCard).join('')}</div>
   ${rows.length ? `<h2>Each video</h2><p class="small muted" style="margin:-6px 0 12px">Newest first. Open a video to see every channel's numbers. YouTube's watch time and audience run 1 to 2 days behind.</p>
   <div class="vlist">${rows.map(videoCard).join('')}</div>` : ''}
-  ${tiktokCard}`;
+  ${tiktokCard}
+  ${metaCard}`;
 }
 
 // ---------- render & routing ----------
@@ -1206,10 +1316,10 @@ function render() {
   const html = { overview: viewOverview, plan: () => viewPlan(arg), videos: viewVideos, channels: viewChannels, tiktok: viewTikTok, insights: viewInsights }[view]();
   // Keep what the reader opened or closed, and any text being pasted, across the automatic refresh.
   const openState = [...main.querySelectorAll('details[id]')].map(d => [d.id, d.open]);
-  const pasted = $('#tkPaste')?.value;
+  const pasted = ['#tkPaste', '#metaPaste'].map(id => [id, $(id)?.value]);
   main.innerHTML = `${banner}<div class="view">${html}</div>`;
   openState.forEach(([id, open]) => { const d = document.getElementById(id); if (d) d.open = open; });
-  if (pasted && $('#tkPaste')) $('#tkPaste').value = pasted;
+  pasted.forEach(([id, v]) => { if (v && $(id)) $(id).value = v; });
   if (view === 'plan' && arg) document.getElementById('topic-' + arg)?.scrollIntoView({ block: 'center' });
 }
 
@@ -1225,7 +1335,8 @@ document.addEventListener('click', e => {
   if (d.appr) return decide([d.day], d.appr);
   if (d.apprAll) return decide(d.apprAll.split(','), 'approved');
   if (d.action === 'stats-refresh') return refreshStats();
-  if (d.action === 'tiktok-save') return saveTikTokStats();
+  if (d.action === 'tiktok-save') return savePasted('tiktok');
+  if (d.action === 'meta-save') return savePasted('meta');
   if (d.action === 'refresh') refreshAll();
   else if (d.action === 'settings') openSettings();
   else if (d.action === 'install' && S.installEvt) { S.installEvt.prompt(); S.installEvt = null; }
