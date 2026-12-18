@@ -1097,7 +1097,7 @@ function viewInsights() {
   const setup = needs.length ? `<section class="card setup"><h2>Unlock more numbers</h2>
     <p class="small muted" style="margin:0">Likes, comments and followers already work. These steps add the rest:</p>
     <ol>${needs.map(n => `<li>${NEED[n].html}</li>`).join('')}</ol></section>` : '';
-  const errors = Object.entries(info).filter(([, c]) => c?.error).map(([k, c]) => `<div class="banner err">${esc(CH_NAME[k])}: ${esc(c.error)}. Showing the last numbers that worked.</div>`).join('');
+  const errors = Object.entries(info).filter(([, c]) => c?.error && !/signin/.test(c.need || '')).map(([k, c]) => `<div class="banner err">${esc(CH_NAME[k])}: ${esc(c.error)}. Showing the last numbers that worked.</div>`).join('');
 
   // Headline tiles: totals across every channel, split per channel underneath.
   const per = (key, from) => Object.fromEntries(CH.map(c => {
