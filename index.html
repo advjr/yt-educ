@@ -924,7 +924,7 @@ When finished, report for each video: the title, and either the date and time Ti
 }
 
 async function copyPost(spec) {
-  const prompts = { cowork: S.coworkPrompt, 'tiktok-stats': S.tiktokStatsPrompt, 'meta-stats': S.metaSuitePrompt, setup: S.setupPrompt };
+  const prompts = { cowork: S.coworkPrompt, 'tiktok-stats': S.tiktokStatsPrompt, 'meta-stats': S.metaSuitePrompt, setup: S.setupPrompt, 'tiktok-app': S.tiktokAppPrompt };
   if (spec in prompts) {
     try { await navigator.clipboard.writeText(prompts[spec] || ''); toast('Cowork prompt copied'); }
     catch { toast('Copy failed. Select the text and copy it by hand.'); }
@@ -963,6 +963,18 @@ async function loadInsights(refresh) {
     S.ins = { ok: true, stats: j.stats, tiktok: j.tiktok, suite: j.suite };
   } catch (e) {
     S.ins = { ...(S.ins || {}), ok: !!S.ins?.stats, error: e.message };
+  }
+  try {
+    const r = await fetch('/api/tiktok-auth?status=1', { cache: 'no-store' });
+    if ((r.headers.get('content-type') || '').includes('json')) S.tt = await r.json();
+  } catch { /* status unknown: the card shows the setup steps */ }
+}
+// Coming back from TikTok's sign-in page: say how it went, then tidy the address bar.
+{
+  const q = new URLSearchParams(location.search);
+  if (q.has('tiktok')) {
+    setTimeout(() => toast(q.get('msg') || (q.get('tiktok') === 'connected' ? 'TikTok connected' : "TikTok didn't connect")), 800);
+    history.replaceState(null, '', location.pathname + location.hash);
   }
 }
 async function refreshStats() {
@@ -1031,7 +1043,7 @@ const AUD_NOTE = {
   youtube: 'Ages and countries show once YouTube Analytics is switched on and enough people have watched. YouTube hides them for very small audiences.',
   facebook: "Facebook's API doesn't give the age or country of Reels viewers. Paste them from Meta Business Suite below.",
   instagram: 'Instagram shows who is watching once the account has at least 100 followers or engaged viewers.',
-  tiktok: 'Paste TikTok numbers below to see who watches on TikTok.',
+  tiktok: "TikTok's API doesn't give ages or countries. You can paste them from TikTok Studio below (optional).",
 };
 
 function bars(list, nameOf = x => x) {
@@ -1067,14 +1079,19 @@ function insightRows() {
       const merged = withSuite(c, per[c], su[c]?.videos?.[day]);
       if (merged) { delete merged.viewsFromSuite; per[c] = merged; }
     }
-    if (tk.videos?.[day]) per.tiktok = tk.videos[day];
+    if (tk.videos?.[day] || per.tiktok) {
+      const api = per.tiktok || {}, pasted = tk.videos?.[day] || {};
+      per.tiktok = { ...pasted, ...Object.fromEntries(Object.entries(api).filter(([, v]) => v != null)) };
+    }
     const sum = k => { const v = CH.map(c => per[c]?.[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) : null; };
     return { day, t: topics[day], per, views: sum('views'), likes: sum('likes'), comments: sum('comments'), shares: sum('shares'), saves: sum('saves') };
   }).sort((a, b) => (b.t?.postDate || '').localeCompare(a.t?.postDate || '') || b.day - a.day);
 }
 function channelInfo() {
   const st = S.ins?.stats || {}, tk = S.ins?.tiktok, su = S.ins?.suite;
-  const out = { ...(st.channels || {}), tiktok: tk ? { ...tk.channel, updated: tk.updated } : {} };
+  const apiTk = Object.fromEntries(Object.entries(st.channels?.tiktok || {}).filter(([, v]) => v != null));
+  const out = { ...(st.channels || {}), tiktok: { ...(tk?.channel || {}), ...apiTk, updated: tk?.updated } };
+  if (out.tiktok.audience && !apiTk.audience && tk?.updated) out.tiktok.audienceBasis = `TikTok Studio, pasted ${whenText(tk.updated)}`;
   for (const c of ['facebook', 'instagram']) {
     const s = su?.[c]?.channel;
     if (!s) continue;
@@ -1161,6 +1178,31 @@ Reply with only this JSON, filled in. Numbers only (no commas, no "K"; write 120
 \`\`\``;
 }
 
+// A Cowork prompt that creates the TikTok developer app (Login Kit + Display API, in Sandbox).
+function tiktokAppPrompt(handle) {
+  const site = location.origin.includes('localhost') || location.origin.includes('127.0.0.1') ? 'https://yt-educ.vercel.app' : location.origin;
+  const h = handle || '@nonameph45';
+  return `Help me create a TikTok developer app so my private dashboard can read my own TikTok account's numbers (views, likes, comments, shares, followers). Work in this browser. Never copy, show or repeat the Client secret in this chat; leave it on the page.
+
+1. Open https://developers.tiktok.com/ and log in with the TikTok account ${h}. If it asks to register as a developer, register with that login and accept the developer terms. If it asks for an organization, choose to create the app as an individual (just me).
+2. Open "Manage apps" and click "Connect an app" (or "Create app").
+3. Fill in the app details:
+   - App name: ShReels Insights
+   - Category: Entertainment (or the closest match)
+   - Description: Private dashboard that shows the owner's own TikTok post numbers (views, likes, comments, shares, followers).
+   - Terms of Service URL: ${site}/terms.html
+   - Privacy Policy URL: ${site}/privacy.html
+   - Platform: Web, with website URL ${site}
+   - App icon: if it is required, stop and ask me to attach the icon file, then upload the file I attach.
+4. Add the products "Login Kit" and "Display API". (If "Display API" isn't offered as a product, the scopes in step 6 are enough.)
+5. In the Login Kit settings, add this Redirect URI for Web, exactly: ${site}/api/tiktok-auth
+6. Under Scopes, make sure all of these are added: user.info.basic, user.info.profile, user.info.stats, video.list.
+7. Open "Sandbox" (switch at the top of the app page; create one named "ShReels" if there is none). Make sure the sandbox has the same products, redirect URI and scopes as above (copy them if needed), and under "Target users" add the TikTok account ${h}. If TikTok sends an invite to accept, tell me.
+8. Do not submit the app for review. Stop there, leaving the Client key and Client secret on the page.
+
+When finished, report: what you set, the sandbox name, whether ${h} is a target user, and anything that stopped you (describe what you see). Never include the Client secret.`;
+}
+
 function viewInsights() {
   const st = S.ins?.stats, tk = S.ins?.tiktok, su = S.ins?.suite;
   const plats = S.data?.schedule?.platforms || {};
@@ -1175,7 +1217,7 @@ function viewInsights() {
 
   const head = `
   <h1>Insights</h1>
-  <p class="sub">How every post is doing on each channel. YouTube, Facebook and Instagram update by themselves every 3 hours${st?.updated ? ` (last: ${esc(whenText(st.updated))})` : ''}. TikTok and Meta Business Suite numbers update when you paste them in below.</p>
+  <p class="sub">How every post is doing on each channel. YouTube, Facebook and Instagram update by themselves every 3 hours${st?.updated ? ` (last: ${esc(whenText(st.updated))})` : ''}. TikTok updates by itself too once it is connected below. Meta Business Suite and TikTok Studio extras update when you paste them in.</p>
   <div class="toolbar"><button class="btn sm" data-action="stats-refresh">${icon('refresh')}Update now</button></div>`;
   if (!S.ins?.ok && S.ins?.error) return `${head}<div class="banner err">Couldn't load the numbers (${esc(S.ins.error)}).</div>`;
   if (!S.ins) return `${head}<div class="empty">Loading…</div>`;
@@ -1248,19 +1290,32 @@ function viewInsights() {
       </div></details>`;
   };
 
-  const tiktokCard = `<section class="card cowork" id="tiktok-numbers">
-    <h2>TikTok numbers</h2>
-    ${posted.length ? `<p class="small muted">TikTok has no API for this account, so Cowork reads TikTok Studio for you. ${tk?.updated ? `Last pasted ${esc(whenText(tk.updated))}.` : 'Nothing pasted yet.'}</p>
+  const tt = S.tt || {};
+  S.tiktokAppPrompt = tiktokAppPrompt(plats.tiktok?.handle);
+  const ttStatus = tt.connected
+    ? `<p class="small"><b>Connected as @${esc(tt.username)}.</b> Views, likes, comments, shares and followers update by themselves every 3 hours.${tt.reconnectBy ? ` TikTok asks you to sign in again by ${esc(fmtDate(tt.reconnectBy.slice(0, 10), { month: 'short', day: 'numeric', year: 'numeric' }))}.` : ''}</p>
+    <div class="tk-actions"><a class="btn sm" href="/api/tiktok-auth?start=1">Sign in to TikTok again</a></div>`
+    : tt.configured
+      ? `<p class="small muted">The TikTok app is set up. One step left: sign in with ${esc(plats.tiktok?.handle || 'your TikTok account')} and allow access.</p>
+    <div class="tk-actions"><a class="btn primary" href="/api/tiktok-auth?start=1">Connect TikTok</a></div>`
+      : `<p class="small muted">TikTok can send views, likes, comments, shares and followers automatically through a free TikTok developer app. Set it up once:</p>
     <ol class="steps" style="margin-bottom:10px">
-      <li>Click <b>Copy Cowork prompt</b> and send it in Cowork. No files needed.</li>
-      <li>Copy Cowork's whole reply, paste it in the box below, and click <b>Save TikTok numbers</b>.</li>
+      <li>Click <b>Copy Cowork prompt</b> and send it in Cowork. It creates the TikTok developer app. If TikTok asks for an app icon, attach <code>${esc((sch.localRoot || '') + '\\dashboard\\public\\icons\\icon-1024.png')}</code>.</li>
+      <li>In a terminal on your PC, run <code>npm run tiktok:setup</code> and paste the app's <b>Client key</b> and <b>Client secret</b>.</li>
+      <li>Tell Claude Code it's done. Then a <b>Connect TikTok</b> button appears here.</li>
     </ol>
+    <details id="tt-app-prompt"><summary class="small" style="cursor:pointer"><b>Show the Cowork prompt</b></summary><pre class="tk-cap">${esc(S.tiktokAppPrompt)}</pre></details>
+    <div class="tk-actions" style="margin-top:10px"><button type="button" class="btn primary" data-copy="tiktok-app">Copy Cowork prompt</button></div>`;
+  const tiktokCard = `<section class="card cowork" id="tiktok-numbers">
+    <h2>TikTok</h2>
+    ${ttStatus}
+    ${posted.length ? `<details id="tt-paste" style="margin-top:14px"><summary class="small" style="cursor:pointer"><b>Optional: ages, countries and watch time from TikTok Studio</b></summary>
+    <p class="small muted">TikTok's API doesn't give these. If you want them, Cowork can read TikTok Studio. ${tk?.updated ? `Last pasted ${esc(whenText(tk.updated))}.` : 'Nothing pasted yet.'}</p>
     <pre class="tk-cap">${esc(S.tiktokStatsPrompt)}</pre>
     <div class="tk-actions"><button type="button" class="btn" data-copy="tiktok-stats">Copy Cowork prompt</button></div>
     <label class="sr" for="tkPaste">Cowork's reply</label>
     <textarea id="tkPaste" class="paste" placeholder="Paste Cowork's reply here"></textarea>
-    <div class="tk-actions"><button type="button" class="btn primary" data-action="tiktok-save">Save TikTok numbers</button></div>`
-      : `<p class="small muted">Once a video has posted, a Cowork prompt shows up here to read its TikTok numbers.</p>`}
+    <div class="tk-actions"><button type="button" class="btn" data-action="tiktok-save">Save TikTok numbers</button></div></details>` : ''}
   </section>`;
 
   const metaCard = `<section class="card cowork" id="meta-numbers">

@@ -11,7 +11,8 @@
     "youtube:check": "node scripts/youtube-upload.mjs --check",
     "meta:auth": "node scripts/meta-auth.mjs",
     "video:publish": "node scripts/publish-video.mjs",
-    "video:cleanup": "node scripts/publish-video.mjs --cleanup"
+    "video:cleanup": "node scripts/publish-video.mjs --cleanup",
+    "tiktok:setup": "node scripts/tiktok-setup.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

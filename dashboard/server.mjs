@@ -223,6 +223,12 @@ const server = http.createServer(async (req, res) => {
       return send(res, r.code, r.json);
     }
 
+    // TikTok sign-in happens in the cloud (its return address is the cloud site); status comes from there too.
+    if (p === '/api/tiktok-auth' && req.method === 'GET') {
+      if (!url.searchParams.has('status')) { res.writeHead(302, { Location: CLOUD + req.url }); return res.end(); }
+      const r = await fetch(CLOUD + '/api/tiktok-auth?status=1');
+      return send(res, r.status, await r.json().catch(() => ({})));
+    }
     // Engagement numbers are collected in the cloud; the local dashboard shows the same ones.
     if (p === '/api/stats' && (req.method === 'GET' || req.method === 'POST')) {
       let raw;
