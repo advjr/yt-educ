@@ -3,12 +3,30 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShReels: Terms of Service</title>
-<style>body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#0F0F0F}h1{font-size:26px}h2{font-size:18px;margin-top:28px}@media(prefers-color-scheme:dark){body{background:#0F0F0F;color:#F1F1F1}}</style>
+<title>Terms of Service · ShReels</title>
+<link rel="icon" href="/icons/mark-192.png" type="image/png">
+<style>
+:root { --bg: #F9F9F9; --surface: #FFFFFF; --ink: #0F0F0F; --muted: #606060; --line: #E5E5E5; --accent: #FF0000; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0F0F0F; --surface: #1A1A1A; --ink: #F1F1F1; --muted: #AAAAAA; --line: #303030; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+.logo { width: 34px; height: 34px; border-radius: 9px; display: block; flex: none; }
+header a { color: inherit; text-decoration: none; font-weight: 700; font-size: 18px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 28px; }
+h2 { font-size: 18px; margin: 28px 0 6px; }
+p, li { max-width: 68ch; }
+a { color: #065FD4; }
+@media (prefers-color-scheme: dark) { a { color: #3EA6FF; } }
+</style>
 </head>
 <body>
+<main>
+  <header><img class="logo" src="/icons/mark-192.png" alt="" width="34" height="34"><a href="/">ShReels</a></header>
 <h1>Terms of Service</h1>
-<p>Last updated: December 20, 2026.</p>
+<p class="sub">Last updated December 20, 2026</p>
 <p>ShReels is a private dashboard built for one user: the owner of the "What If" short-video channel. It plans that channel's videos, schedules its posts and shows statistics for the owner's own accounts.</p>
 <h2>Use</h2>
 <p>Only the channel owner may connect accounts to ShReels. It reads statistics from accounts the owner connects and does not post, comment or change anything on TikTok.</p>
@@ -17,5 +35,6 @@
 <h2>Ending use</h2>
 <p>The owner can disconnect any account at any time in that platform's settings.</p>
 <p>See also the <a href="/privacy.html">Privacy Policy</a>.</p>
+</main>
 </body>
 </html>

@@ -3,18 +3,51 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShReels: Privacy Policy</title>
-<style>body{font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:720px;margin:40px auto;padding:0 20px;color:#0F0F0F}h1{font-size:26px}h2{font-size:18px;margin-top:28px}@media(prefers-color-scheme:dark){body{background:#0F0F0F;color:#F1F1F1}}</style>
+<title>Privacy Policy · ShReels</title>
+<link rel="icon" href="/icons/mark-192.png" type="image/png">
+<style>
+:root { --bg: #F9F9F9; --surface: #FFFFFF; --ink: #0F0F0F; --muted: #606060; --line: #E5E5E5; --accent: #FF0000; color-scheme: light dark; }
+@media (prefers-color-scheme: dark) { :root { --bg: #0F0F0F; --surface: #1A1A1A; --ink: #F1F1F1; --muted: #AAAAAA; --line: #303030; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+header { display: flex; align-items: center; gap: 10px; margin-bottom: 28px; }
+.logo { width: 34px; height: 34px; border-radius: 9px; display: block; flex: none; }
+header a { color: inherit; text-decoration: none; font-weight: 700; font-size: 18px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 4px; }
+.sub { color: var(--muted); margin: 0 0 28px; }
+h2 { font-size: 18px; margin: 28px 0 6px; }
+p, li { max-width: 68ch; }
+a { color: #065FD4; }
+@media (prefers-color-scheme: dark) { a { color: #3EA6FF; } }
+</style>
 </head>
 <body>
-<h1>Privacy Policy</h1>
-<p>Last updated: December 20, 2026.</p>
-<p>ShReels is a private dashboard that the owner of the "What If" short-video channel uses to plan videos and see how their own posts are doing. It is not a public service and has no user accounts.</p>
-<h2>What it reads</h2>
-<p>When the channel owner connects their own TikTok account, ShReels reads that account's username, follower count and like count, and the view, like, comment and share counts of its videos. It reads the owner's own YouTube, Facebook Page and Instagram account statistics in the same way. It does not read anyone else's account, messages or contacts.</p>
-<h2>How it is used and kept</h2>
-<p>The numbers are shown only on the owner's dashboard. They are stored in private cloud storage on Vercel, together with the sign-in needed to refresh them. They are never sold, shared or used for advertising.</p>
-<h2>Removing it</h2>
-<p>The owner can disconnect ShReels at any time in TikTok's settings (Security and permissions, Apps), which stops all access. The stored numbers and sign-in are deleted on request to the channel owner.</p>
+<main>
+  <header><img class="logo" src="/icons/mark-192.png" alt="" width="34" height="34"><a href="/">ShReels</a></header>
+  <h1>Privacy Policy</h1>
+  <p class="sub">Last updated December 20, 2026</p>
+
+  <p>ShReels is a private publishing tool. Its owner uses it to plan short videos and post them to the owner's own YouTube, Facebook and Instagram accounts, and to see how the owner's own posts are doing there and on TikTok. It is not offered to the public, and nobody else can sign in to it.</p>
+
+  <h2>What ShReels accesses</h2>
+  <ul>
+    <li><b>YouTube:</b> through the YouTube API Services, ShReels uploads videos to the owner's channel, reads that channel's name to confirm it's posting to the right channel, and reads the channel's own statistics and YouTube Analytics reports (views, likes, comment counts, watch time, and audience age, gender and country as totals). It does not read comments or any individual viewer's data.</li>
+    <li><b>Facebook and Instagram:</b> through the Meta Graph API, ShReels publishes Reels to the owner's Facebook Page and linked Instagram account, and reads their insights (views, reach, likes, comments, shares, saves and audience totals).</li>
+    <li><b>TikTok:</b> through TikTok's Login Kit and Display API, ShReels reads the owner's own TikTok account: its username, follower and like counts, and the view, like, comment and share counts of its videos. It does not post to TikTok or read anyone else's account.</li>
+  </ul>
+
+  <h2>How data is stored</h2>
+  <p>The statistics are shown only on the owner's dashboard and kept in private storage in the owner's hosting account. Sign-in tokens are stored only on the owner's computer, or as encrypted settings in the owner's hosting account. They are never shared with or sold to anyone. ShReels collects no information about individual people who watch the videos (only the totals each platform reports), and it uses no cookies or tracking.</p>
+
+  <h2>Removing access</h2>
+  <p>Access can be removed at any time from the <a href="https://myaccount.google.com/permissions">Google account permissions page</a> from Facebook's Business Integrations settings, or in TikTok under Settings and privacy, Security and permissions, Apps. Removing access also stops ShReels from using the stored tokens.</p>
+
+  <h2>Google and YouTube</h2>
+  <p>ShReels uses YouTube API Services. By using it, you agree to the <a href="https://www.youtube.com/t/terms">YouTube Terms of Service</a>. See the <a href="https://policies.google.com/privacy">Google Privacy Policy</a> for how Google handles data.</p>
+
+  <h2>Contact</h2>
+  <p>Questions can be sent through the YouTube channel <a href="https://www.youtube.com/@TonyyDd">@TonyyDd</a> or the <a href="https://www.facebook.com/1419251897947623">Clippiex Facebook Page</a>.</p>
+</main>
 </body>
 </html>
