@@ -481,6 +481,8 @@ function postingDates(startDate, postDays, count, skipDates = []) {
 function withLive(platforms, live) {
   if (!live?.instagram) return platforms;
   const ig = live.instagram, p = { ...platforms };
+  // A failure from before the (new) post time is left over from a missed date; the cloud job tries again then.
+  if (ig.status === 'failed' && p.instagram?.at && Date.parse(ig.updated) < Date.parse(p.instagram.at)) return p;
   const status = ig.status === 'posted' || ig.status === 'failed' ? ig.status : (p.instagram?.status || 'scheduled');
   p.instagram = { ...(p.instagram || {}), status, ...(ig.url ? { url: ig.url } : {}), ...(ig.error ? { error: ig.error } : {}) };
   return p;

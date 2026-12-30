@@ -2,11 +2,13 @@
 word-by-word captions, background music, loudness-normalised.
 
     python scripts/assemble.py output/day-01
+    python scripts/assemble.py output/day-01 --captions   (only captions/audio changed: reuse the rendered shots)
 
 Needs in that folder: shots.json, shots/Sxx.png, clips/Cxx.mp4 (for shots with "animate"),
 narration.mp3, words.json (from Whisper). Writes final.mp4 and thumb.jpg.
 """
-import json, re, subprocess, sys, shutil
+import json, os, re, subprocess, sys, shutil
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,6 +18,7 @@ MUSIC = ROOT / 'content' / 'brand' / 'music-bouncy.m4a'
 MUSIC_UNDER_DB = 22          # music sits this many dB under the voice
 TAIL = 0.7                   # seconds held after the last word
 YELLOW = {'million', 'millionaire', 'dollars', 'rich', 'poor', 'bread', 'loaf', 'money', 'wealth', 'work',
+          'fish', 'rule', 'plow', 'lazy', 'field', 'coin', 'coins', 'candy', 'candies', 'gold', 'palace', 'mill', 'broke', 'win', 'winner',
           'ticket', 'tickets', 'hundred', 'thousand', 'ten', 'empty', 'party', 'nobody', 'everyone'}
 
 def ff(*args):
@@ -39,12 +42,14 @@ words = json.loads((DIR / 'words.json').read_text(encoding='utf-8'))
 narr = DIR / 'narration.mp3'
 total = min(probe_dur(narr), words[-1]['e'] + 0.4) + TAIL
 tmp = DIR / 'build'
-shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
+video = tmp / 'video.mp4'
+reuse = '--captions' in sys.argv and video.exists()
+if not reuse:
+    shutil.rmtree(tmp, ignore_errors=True); tmp.mkdir()
 
 # ---------- 1. one video segment per shot ----------
 MOVES = ['in', 'pan_r', 'in', 'up', 'out', 'pan_l', 'in', 'up']
-segs = []
-for i, s in enumerate(shots):
+def render(i, s):
     end = shots[i + 1]['start'] if i + 1 < len(shots) else total
     dur = round(end - s['start'], 3)
     n = max(1, round(dur * FPS))
@@ -72,12 +77,16 @@ for i, s in enumerate(shots):
         vf = (f'scale={W*2}:{H*2}:force_original_aspect_ratio=increase,crop={W*2}:{H*2},'
               f"zoompan=z='{z}':x='{x}':y='{y}':d={n}:s={W}x{H}:fps={FPS},setsar=1")
         ff('-i', img, '-vf', vf, '-frames:v', n, *enc, seg)
-    segs.append(seg)
     print(f"  shot {s['id']:2d}  {s['start']:6.2f}s  {dur:5.2f}s  {'clip' if s.get('animate') else MOVES[i % len(MOVES)]}")
+    return seg
 
-(tmp / 'list.txt').write_text(''.join(f"file '{p.name}'\n" for p in segs))
-video = tmp / 'video.mp4'
-ff('-f', 'concat', '-safe', '0', '-i', tmp / 'list.txt', '-c', 'copy', video)
+# Shots are independent, so render a few at once (each ffmpeg also uses several threads).
+if not reuse:
+    with ThreadPoolExecutor(int(os.environ.get('SHOT_JOBS', 4))) as pool:
+        segs = list(pool.map(render, range(len(shots)), shots))
+
+    (tmp / 'list.txt').write_text(''.join(f"file '{p.name}'\n" for p in segs))
+    ff('-f', 'concat', '-safe', '0', '-i', tmp / 'list.txt', '-c', 'copy', video)
 
 # ---------- 2. captions (1-2 words at a time) ----------
 def ts(t):
@@ -98,7 +107,7 @@ for i, c in enumerate(chunks):
     end = min(end, c[-1]['e'] + 0.6)
     parts = []
     for w in c:
-        clean = re.sub(r'[^\w\'$-]', '', w['w'])
+        clean = re.sub(r'[^\w\'$,-]', '', w['w']).strip(',')
         word = clean.upper() if CAP['upper'] else clean
         hi, base = bgr(CAP['highlight']), bgr(CAP['color'])
         parts.append(f'{{\\c&H{hi}&}}{word}{{\\c&H{base}&}}' if clean.lower() in YELLOW and hi != base else word)
