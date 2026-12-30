@@ -467,12 +467,13 @@ function parseCsv(text) {
   const [head, ...body] = rows;
   return body.map(r => Object.fromEntries(head.map((h, i) => [h.trim(), (r[i] ?? '').trim()])));
 }
-function postingDates(startDate, postDays, count) {
+function postingDates(startDate, postDays, count, skipDates = []) {
   const names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], out = [];
   const d = new Date(`${startDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return out;
   for (let g = 0; out.length < count && g < 400; g++) {
-    if (postDays.includes(names[d.getUTCDay()])) out.push(d.toISOString().slice(0, 10));
+    const iso = d.toISOString().slice(0, 10);
+    if (postDays.includes(names[d.getUTCDay()]) && !skipDates.includes(iso)) out.push(iso);
     d.setUTCDate(d.getUTCDate() + 1);
   }
   return out;
@@ -497,7 +498,7 @@ async function loadStatic() {
   // Instagram is posted by the cloud job; its live status overrides the planned one.
   const live = social?.state || {};
   if (!csv || !schedule) throw new Error('plan files not found');
-  const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length);
+  const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length, schedule.skipDates);
   const slotOf = Object.fromEntries((schedule.slots || []).map((day, i) => [String(day), i]));
   const topics = parseCsv(csv).map(t => {
     const id = String(t.day), v = (videos || {})[id] || {}, slot = slotOf[id];

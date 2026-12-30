@@ -11,25 +11,16 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { uploadPresigned } from '@vercel/blob/client';
 import { weekOf, todayIso, weekIsOver } from '../lib/week.mjs';
+import { postDateOf as slotDate } from '../lib/meta.mjs';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SITE = process.env.SHREELS_URL || 'https://yt-educ.vercel.app';
 const ENDPOINT = `${SITE}/api/media`;
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const readJson = f => JSON.parse(fs.readFileSync(path.join(ROOT, f), 'utf8'));
 const secret = () => fs.readFileSync(path.join(ROOT, '.secrets/upload-secret.txt'), 'utf8').trim();
 
-function postDateOf(day) {
-  const s = readJson('data/schedule.json');
-  const slot = (s.slots || []).indexOf(day);
-  if (slot < 0) return null;
-  const d = new Date(`${s.startDate}T00:00:00Z`);
-  for (let n = -1, guard = 0; guard < 400; guard++, d.setUTCDate(d.getUTCDate() + 1)) {
-    if ((s.postDays || []).includes(DAY_NAMES[d.getUTCDay()]) && ++n === slot) return d.toISOString().slice(0, 10);
-  }
-  return null;
-}
+const postDateOf = day => slotDate(readJson('data/schedule.json'), day);
 
 // Title of a topic from content/month-01.csv (fields may be quoted).
 function titleOf(day) {

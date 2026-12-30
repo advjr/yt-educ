@@ -122,14 +122,15 @@ Higgsfield note: I was told Higgsfield has a custom MCP for Claude. It was NOT v
 | Mon Dec 21 | 2 |
 | Wed Dec 23 | 4 |
 | Fri Dec 25 | 6 |
-| Mon Dec 28 | 5 |
-| Wed Dec 30 | 7 |
-| Fri Jan 1 | 8 |
-| Mon Jan 4 | 13 |
-| Wed Jan 6 | 19 |
-| Fri Jan 8 | 21 |
-| Mon Jan 11 | 24 |
-| Wed Jan 13 | 30 (recap) |
+| Mon Dec 28 | skipped (video not made in time) |
+| Wed Dec 30 | 5 |
+| Fri Jan 1 | 7 |
+| Mon Jan 4 | 8 |
+| Wed Jan 6 | 13 |
+| Fri Jan 8 | 19 |
+| Mon Jan 11 | 21 |
+| Wed Jan 13 | 24 |
+| Fri Jan 15 | 30 (recap) |
 
 - **Start moved (2026-12-14):** from Mon Dec 21 to Wed Dec 16. All 13 posts now fall inside the first Higgsfield credit cycle, which refills around Jan 13.
 
@@ -178,7 +179,7 @@ Write week 1 of the content plan: 7 What If topics ranked by hook strength, then
 - Once a week, on the PC, Claude Code makes the next week's videos (Mon/Wed/Fri), then for each: `youtube-schedule.mjs`, `meta-schedule.mjs`, `publish-video.mjs`. Do it by the weekend before, so storage holds the week before Monday.
 - After that the PC can be off: YouTube and Facebook publish on their own schedules, Instagram via the Vercel job, TikTok manually from the dashboard.
 - AI labels: YouTube is set at upload (check in Studio). Meta has no API for it, so label Facebook and Instagram posts by hand or with Cowork.
-- Next batch: week of Dec 28 (topics 5, 7, 8 on Dec 28, 30, Jan 1).
+- Dates moved (2026-12-30): Dec 28 was missed, so every later topic moved back one slot. `skipDates` in `data/schedule.json` lists posting days with no video; add a date there to shift everything after it. All date code goes through `postDateOf` in `lib/meta.mjs` (the dashboard has its own copy).
 - AI labels (2026-12-16): YouTube "AI use" = Yes on all five (Cowork checked). Meta's edit screen and API have no AI label, so the owner chose not to put an AI line in captions (removed again from the five Facebook Reels). TikTok: turn on "AI-generated content" when uploading.
 - Made for kids: set to No (general audience: money, history, science explainers for teens and adults). Revisit only if the topics start aiming at under-13s.
 - TikTok: the TikTok tab has a Cowork prompt box (videos ready within 10 days, with download link, local path, caption, AI toggle, local time); it skips anything already scheduled.

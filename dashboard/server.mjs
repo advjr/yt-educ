@@ -64,12 +64,13 @@ function parseCsv(text) {
 }
 
 const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-function postingDates(startDate, postDays, count) {
+function postingDates(startDate, postDays, count, skipDates = []) {
   const out = [];
   const d = new Date(`${startDate}T00:00:00Z`);
   if (Number.isNaN(d.getTime())) return out;
   for (let guard = 0; out.length < count && guard < 400; guard++) {
-    if (postDays.includes(DAY_NAMES[d.getUTCDay()])) out.push(d.toISOString().slice(0, 10));
+    const iso = d.toISOString().slice(0, 10);
+    if (postDays.includes(DAY_NAMES[d.getUTCDay()]) && !skipDates.includes(iso)) out.push(iso);
     d.setUTCDate(d.getUTCDate() + 1);
   }
   return out;
@@ -112,7 +113,7 @@ async function buildState() {
     scanOutput(),
     readJson(POSTS, {}),
   ]);
-  const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length);
+  const dates = postingDates(schedule.startDate, schedule.postDays || [], (schedule.slots || []).length, schedule.skipDates);
   const slotOf = Object.fromEntries((schedule.slots || []).map((day, i) => [String(day), i]));
   const topics = parseCsv(csv).map(t => {
     const id = String(t.day);

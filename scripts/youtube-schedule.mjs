@@ -6,19 +6,16 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import path from 'node:path';
 import { zonedInstant } from '../lib/week.mjs';
+import { postDateOf } from '../lib/meta.mjs';
 
 const { values: a, positionals } = parseArgs({ allowPositionals: true, options: { title: { type: 'string' } } });
 const day = Number(positionals[0]);
 if (!day || !a.title) throw new Error('Usage: node scripts/youtube-schedule.mjs <day> --title "..."');
 const readJson = async f => JSON.parse(await readFile(f, 'utf8'));
-const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 const s = await readJson('data/schedule.json');
-const slot = s.slots.indexOf(day);
-if (slot < 0) throw new Error(`Topic ${day} is not on the schedule`);
-const d = new Date(`${s.startDate}T00:00:00Z`);
-let date;
-for (let n = -1; !date; d.setUTCDate(d.getUTCDate() + 1)) if (s.postDays.includes(DAY_NAMES[d.getUTCDay()]) && ++n === slot) date = d.toISOString().slice(0, 10);
+const date = postDateOf(s, day);
+if (!date) throw new Error(`Topic ${day} is not on the schedule`);
 const at = new Date(zonedInstant(date, s.postTime, s.timezone)).toISOString().replace('.000Z', 'Z');
 
 const post = (await readJson('content/posts.json'))[day];
